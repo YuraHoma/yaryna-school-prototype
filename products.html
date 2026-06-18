@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Продукти — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ECEDF8; --white: #fff; --border: #E5E7F0;
+  --blue: #1A2461; --blue-mid: #4A5096; --blue-light: #EEF2FF;
+  --orange: #F16B11; --orange-light: #FFF3EB;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --red: #DC2626; --red-bg: #FEE2E2;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --purple: #7C3AED; --purple-bg: #F5F3FF;
+  --teal: #0D9488; --teal-bg: #F0FDFA;
+  --text: #1A1A2E; --muted: #7B7D9A; --gray: #F4F5FA;
+  --shadow: 0 2px 16px rgba(26,36,97,.08); --radius: 14px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* NAV */
+.top-nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; align-items: center; height: 56px; gap: 8px; position: sticky; top: 0; z-index: 100; }
+.logo { font-size: 15px; font-weight: 800; color: var(--blue); margin-right: 16px; white-space: nowrap; }
+.nav-tabs { display: flex; gap: 2px; }
+.nav-tab { padding: 7px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: none; color: var(--muted); transition: all .15s; }
+.nav-tab:hover { background: var(--gray); color: var(--text); }
+.nav-tab.active { background: var(--blue); color: #fff; }
+.spacer { flex: 1; }
+.nav-user { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+
+/* SCREENS */
+.screen { display: none; max-width: 1240px; margin: 0 auto; padding: 24px; }
+.screen.active { display: block; }
+
+/* UTILS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; white-space: nowrap; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: #D95F0F; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-ghost { background: var(--gray); color: var(--text); }
+.btn-ghost:hover { background: var(--border); }
+.btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--muted); }
+.btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+.btn-danger { background: var(--red-bg); color: var(--red); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; }
+.badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-gray { background: #F1F2F7; color: var(--muted); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+.badge-teal { background: var(--teal-bg); color: var(--teal); }
+.badge-orange { background: var(--orange-light); color: var(--orange); }
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+.section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.section-head h2 { font-size: 18px; font-weight: 800; flex: 1; }
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; background: var(--gray); white-space: nowrap; }
+thead th:first-child { border-radius: 8px 0 0 8px; }
+thead th:last-child { border-radius: 0 8px 8px 0; }
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:hover { background: #F9F9FD; }
+tbody td { padding: 12px 14px; font-size: 13px; vertical-align: middle; }
+.td-primary { font-weight: 700; color: var(--text); }
+.td-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.row-actions { display: flex; gap: 4px; }
+input, select, textarea { font-family: inherit; font-size: 13px; color: var(--text); border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 11px; outline: none; transition: border-color .15s; background: #fff; }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--gray); border-radius: 8px; padding: 7px 12px; }
+.search-box input { border: none; background: none; padding: 0; }
+.tag { display: inline-flex; padding: 2px 9px; background: var(--gray); border-radius: 6px; font-size: 11px; color: var(--muted); margin: 2px; }
+.toggle { width: 38px; height: 21px; border-radius: 11px; border: none; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; }
+.toggle.on { background: var(--green); }
+.toggle.off { background: #CBD5E1; }
+.toggle::after { content:''; width: 15px; height: 15px; background: #fff; border-radius: 50%; position: absolute; top: 3px; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle.on::after { left: 20px; }
+.toggle.off::after { left: 3px; }
+
+/* CAT COLORS */
+.cat-preschool { background: linear-gradient(135deg,#F59E0B,#EF4444); }
+.cat-school14  { background: linear-gradient(135deg,#1A2461,#4A5096); }
+.cat-school511 { background: linear-gradient(135deg,#0D9488,#0F766E); }
+.cat-courses   { background: linear-gradient(135deg,#7C3AED,#6D28D9); }
+.cat-exams     { background: linear-gradient(135deg,#D97706,#B45309); }
+
+/* ── ADMIN CATALOG ── */
+.cat-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+.cat-pill { padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: #fff; color: var(--muted); transition: all .15s; }
+.cat-pill.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+.prod-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.format-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+.format-online  { background: #EEF9FF; color: #0EA5E9; }
+.format-offline { background: var(--green-bg); color: var(--green); }
+.format-both    { background: var(--purple-bg); color: var(--purple); }
+.price-cell { font-size: 15px; font-weight: 800; color: var(--blue); }
+
+/* MODAL */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(26,36,97,.35); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: #fff; border-radius: 16px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(26,36,97,.2); }
+.modal-header { padding: 20px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 17px; font-weight: 800; }
+.modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--gray); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.modal-body { padding: 20px 24px; }
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+.form-row input, .form-row select, .form-row textarea { width: 100%; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-swatch { width: 32px; height: 32px; border-radius: 8px; cursor: pointer; border: 3px solid transparent; transition: all .15s; }
+.color-swatch.selected { border-color: var(--blue); transform: scale(1.1); }
+.modal-footer { padding: 0 24px 20px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 16px; }
+
+/* ── SHOP ── */
+.shop-hero { background: linear-gradient(135deg, var(--blue) 0%, #3547A0 100%); border-radius: var(--radius); padding: 28px 32px; color: #fff; margin-bottom: 20px; display: flex; align-items: center; gap: 24px; }
+.shop-hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.shop-hero p { font-size: 14px; opacity: .8; }
+.discount-chip { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; }
+.shop-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+.products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.product-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; cursor: pointer; }
+.product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,36,97,.12); }
+.product-card-img { height: 90px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.product-card-img .category-tag { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.25); border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 700; color: #fff; }
+.product-card-img h3 { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.2; }
+.product-card-img p { font-size: 11px; color: rgba(255,255,255,.8); margin-top: 2px; }
+.product-card-body { padding: 14px; }
+.product-card-body .desc { font-size: 12px; color: var(--muted); line-height: 1.5; min-height: 36px; margin-bottom: 10px; }
+.price-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
+.price-main { font-size: 20px; font-weight: 800; color: var(--blue); }
+.price-crossed { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+.price-save { font-size: 11px; font-weight: 700; color: var(--green); }
+.price-period { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.qty-row { display: flex; gap: 6px; align-items: center; }
+.qty-btn { width: 32px; height: 32px; border-radius: 7px; border: none; cursor: pointer; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: all .1s; }
+.qty-btn.minus { background: var(--gray); color: var(--muted); }
+.qty-btn.minus:hover { background: var(--border); }
+.qty-btn.plus { background: var(--blue); color: #fff; }
+.qty-btn.plus:hover { background: #0F1847; }
+.qty-val { width: 36px; text-align: center; font-size: 14px; font-weight: 800; }
+.add-btn { flex: 1; padding: 7px 0; border-radius: 7px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s; }
+.add-btn.off { background: var(--orange); color: #fff; }
+.add-btn.off:hover { background: #D95F0F; }
+.add-btn.on  { background: var(--green-bg); color: var(--green); }
+.detail-btn { display: block; width: 100%; padding: 6px 0; text-align: center; font-size: 11px; color: var(--muted); border: none; background: none; cursor: pointer; margin-top: 4px; }
+.detail-btn:hover { color: var(--blue); }
+
+/* CART */
+.cart-panel { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; position: sticky; top: 72px; }
+.cart-panel h3 { font-size: 15px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+.cart-empty { text-align: center; padding: 24px 0; color: var(--muted); font-size: 13px; }
+.cart-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.cart-item-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 13px; font-weight: 600; }
+.cart-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.cart-item-price { font-size: 14px; font-weight: 800; color: var(--blue); text-align: right; flex-shrink: 0; }
+.cart-item-remove { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 14px; padding: 0 2px; flex-shrink: 0; }
+.cart-divider { height: 1px; background: var(--border); margin: 12px 0; }
+.cart-promo { display: flex; gap: 8px; margin-bottom: 12px; }
+.cart-promo input { flex: 1; }
+.cart-total-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.cart-total-row.main { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 8px; }
+.cart-total-row.discount { color: var(--green); font-weight: 700; }
+.checkout-btn { width: 100%; padding: 13px 0; border-radius: 10px; border: none; background: var(--orange); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 14px; transition: background .15s; }
+.checkout-btn:hover { background: #D95F0F; }
+.personal-discount-note { background: var(--green-bg); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+
+/* ── ADMIN SUBSCRIPTIONS ── */
+.student-mini { display: flex; align-items: center; gap: 12px; background: var(--gray); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; }
+.student-mini .av { width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+.subscription-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; transition: border-color .15s; }
+.subscription-card:hover { border-color: var(--blue-mid); }
+.subscription-card.frozen { opacity: .7; background: #F9F9FD; }
+.sub-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sub-color { width: 10px; height: 40px; border-radius: 5px; flex-shrink: 0; }
+.sub-info { flex: 1; }
+.sub-name { font-size: 14px; font-weight: 700; }
+.sub-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.sub-price-col { text-align: right; }
+.sub-original { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+.sub-final { font-size: 20px; font-weight: 800; color: var(--blue); }
+.sub-period { font-size: 11px; color: var(--muted); }
+.sub-body { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.sub-stat { background: var(--gray); border-radius: 8px; padding: 8px 12px; }
+.sub-stat .l { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.sub-stat .v { font-size: 13px; font-weight: 700; }
+.sub-footer { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.discount-inline { display: flex; align-items: center; gap: 8px; flex: 1; }
+.discount-inline label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.discount-type-btn { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1.5px solid var(--border); background: #fff; cursor: pointer; color: var(--muted); }
+.discount-type-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.discount-val-input { width: 70px; text-align: center; font-weight: 700; }
+.total-row { background: linear-gradient(135deg, var(--blue), #3547A0); border-radius: 12px; padding: 16px 20px; color: #fff; display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.total-row .t-label { font-size: 13px; opacity: .8; margin-bottom: 2px; }
+.total-row .t-val  { font-size: 24px; font-weight: 800; }
+.total-row .t-saved { font-size: 12px; background: rgba(255,255,255,.2); border-radius: 20px; padding: 3px 10px; display: inline-block; margin-top: 4px; }
+
+/* responsive helpers */
+.flex-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">Я Ярина School</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchScreen('catalog',this)">📦 Каталог продуктів</button>
+    <button class="nav-tab" onclick="switchScreen('subscriptions',this)">🧒 Підписки учня</button>
+    <button class="nav-tab" onclick="switchScreen('shop',this)">🛒 Магазин (батьки)</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="nav-user">
+    <span>Адмін</span>
+    <div style="width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">АД</div>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 1 — ADMIN CATALOG
+════════════════════════════════════════════ -->
+<div class="screen active" id="screen-catalog">
+
+  <div class="section-head">
+    <h2>Каталог продуктів</h2>
+    <div class="cat-filter" id="cat-filter">
+      <button class="cat-pill active" onclick="filterCat('all',this)">Всі</button>
+      <button class="cat-pill" onclick="filterCat('preschool',this)">🌟 Pre-School</button>
+      <button class="cat-pill" onclick="filterCat('school14',this)">📚 School 1–4</button>
+      <button class="cat-pill" onclick="filterCat('school511',this)">📖 School 5–11</button>
+      <button class="cat-pill" onclick="filterCat('courses',this)">🎓 Курси</button>
+      <button class="cat-pill" onclick="filterCat('exams',this)">🏆 Іспити</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7B7D9A" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input placeholder="Пошук продукту...">
+    </div>
+    <button class="btn btn-primary" onclick="openModal()">+ Новий продукт</button>
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <table id="products-table">
+      <thead><tr>
+        <th style="width:32px"></th>
+        <th>Назва / Категорія</th>
+        <th>Формат</th>
+        <th>Ціна</th>
+        <th>Учнів</th>
+        <th>Дохід/міс</th>
+        <th>Вчитель за замовч.</th>
+        <th>Статус</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="products-tbody"></tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div class="card" style="padding:20px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Всього продуктів</div>
+      <div style="font-size:28px;font-weight:800;color:var(--blue)">21</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">16 активних · 5 на паузі</div>
+    </div>
+    <div class="card" style="padding:20px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Активних підписок</div>
+      <div style="font-size:28px;font-weight:800;color:var(--green)">247</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">+12 за останній місяць</div>
+    </div>
+    <div class="card" style="padding:20px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Дохід поточного місяця</div>
+      <div style="font-size:28px;font-weight:800;color:var(--orange)">412 500₴</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">з урахуванням знижок</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 2 — ADMIN SUBSCRIPTIONS (per student)
+════════════════════════════════════════════ -->
+<div class="screen" id="screen-subscriptions">
+
+  <div class="student-mini">
+    <div class="av">МК</div>
+    <div style="flex:1">
+      <div style="font-weight:700">Марія Коваленко</div>
+      <div style="font-size:12px;color:var(--muted)">3 клас · Учень з 08.01.2025 · m.kovalenko@gmail.com</div>
+    </div>
+    <span class="badge badge-green">● Активний</span>
+    <button class="btn btn-ghost btn-sm" onclick="alert('Відкрити повний профіль')">Профіль →</button>
+    <button class="btn btn-primary btn-sm" onclick="alert('Додати підписку')">+ Підписка</button>
+  </div>
+
+  <!-- Subscription cards -->
+  <div id="subs-container"></div>
+
+  <!-- Total -->
+  <div class="total-row">
+    <div style="flex:1">
+      <div class="t-label">Без знижок</div>
+      <div style="font-size:15px;font-weight:700;text-decoration:line-through;opacity:.6" id="total-full">9 100₴/міс</div>
+    </div>
+    <div style="flex:1">
+      <div class="t-label">Загальна знижка</div>
+      <div class="t-val" id="total-discount">−910₴</div>
+      <div class="t-saved" id="total-saved">Економія 10%</div>
+    </div>
+    <div style="flex:1;text-align:right">
+      <div class="t-label">До оплати / міс</div>
+      <div class="t-val" id="total-final">8 190₴</div>
+      <div style="font-size:11px;opacity:.7;margin-top:4px">Наступне списання: 08.07.2025</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <div class="card" style="padding:16px;flex:1">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px">🎁 Персональна знижка на обліковий запис</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Застосовується поверх продуктових знижок. Корисна для лояльних клієнтів або особливих ситуацій.</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="discount-type-btn active" onclick="toggleDiscType(this,'%')">%</button>
+        <button class="discount-type-btn" onclick="toggleDiscType(this,'₴')">₴</button>
+        <input type="number" class="discount-val-input" value="10" style="width:80px">
+        <span style="font-size:13px;color:var(--muted)">на всі продукти</span>
+        <button class="btn btn-ghost btn-sm" style="margin-left:auto">Зберегти</button>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;flex:1">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px">📋 Примітка адміна</div>
+      <textarea style="width:100%;resize:none;font-size:13px;color:var(--text)" rows="3" placeholder="Клієнт отримав знижку через...">Сімейний клієнт — 2 дитини. Знижка 10% погоджена адміністратором.</textarea>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 3 — PARENT SHOP
+════════════════════════════════════════════ -->
+<div class="screen" id="screen-shop">
+
+  <div class="shop-hero">
+    <div style="flex:1">
+      <h1>Магазин курсів та програм</h1>
+      <p>Ярина Pre-School · Ярина School 1–11 · Курси · Підготовка до іспитів</p>
+      <div class="discount-chip">🎁 Ваша персональна знижка: <strong>10% на всі продукти</strong></div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">
+      <div style="font-size:13px;opacity:.8">Підписано як</div>
+      <div style="font-weight:700;font-size:15px;margin-top:2px">Олег Мельник</div>
+      <div style="font-size:12px;opacity:.7;margin-top:2px">Батько · 2 дитини</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="cat-pill active" onclick="shopFilter('all',this)">Всі</button>
+    <button class="cat-pill" onclick="shopFilter('preschool',this)">🌟 Pre-School</button>
+    <button class="cat-pill" onclick="shopFilter('school14',this)">📚 School 1–4</button>
+    <button class="cat-pill" onclick="shopFilter('school511',this)">📖 School 5–11</button>
+    <button class="cat-pill" onclick="shopFilter('courses',this)">🎓 Курси</button>
+    <button class="cat-pill" onclick="shopFilter('exams',this)">🏆 Іспити</button>
+  </div>
+
+  <div class="shop-layout">
+    <div class="products-grid" id="shop-grid"></div>
+
+    <div class="cart-panel" id="cart-panel">
+      <h3>🛒 Кошик <span id="cart-count" style="background:var(--orange);color:#fff;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700">0</span></h3>
+
+      <div class="personal-discount-note">
+        🎁 Ваша знижка 10% застосується автоматично
+      </div>
+
+      <div id="cart-items-list">
+        <div class="cart-empty">Кошик порожній.<br>Оберіть курс зліва.</div>
+      </div>
+
+      <div id="cart-summary" style="display:none">
+        <div class="cart-divider"></div>
+        <div class="cart-promo">
+          <input placeholder="Промокод (напр. WELCOME10)" id="promo-input">
+          <button class="btn btn-ghost btn-sm" onclick="applyPromo()">→</button>
+        </div>
+        <div id="promo-msg" style="font-size:11px;color:var(--green);margin-bottom:8px;display:none">✓ Промокод WELCOME10: −10%</div>
+        <div class="cart-total-row"><span>Сума без знижок</span><span id="cart-raw">0₴</span></div>
+        <div class="cart-total-row discount"><span>🎁 Персональна знижка −10%</span><span id="cart-personal-disc">0₴</span></div>
+        <div class="cart-total-row discount" id="promo-row" style="display:none"><span>🎟 Промокод −10%</span><span id="cart-promo-disc">0₴</span></div>
+        <div class="cart-total-row main"><span>До оплати / міс</span><span id="cart-final" style="color:var(--blue)">0₴</span></div>
+        <button class="checkout-btn" onclick="alert('Переходимо до оплати!')">Оформити підписку →</button>
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px">Скасувати можна будь-коли · Автопродовження</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL (create/edit) -->
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Новий продукт</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Назва продукту</label>
+          <input placeholder="напр. Арт-студія (онлайн)">
+        </div>
+        <div class="form-row">
+          <label>Категорія</label>
+          <select>
+            <option>Pre-School</option>
+            <option selected>School 1–4</option>
+            <option>School 5–11</option>
+            <option>Курси</option>
+            <option>Підготовка до іспитів</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Короткий опис</label>
+        <input placeholder="Що отримує учень: кількість занять, формат, рівень...">
+      </div>
+      <div class="form-row">
+        <label>Повний опис (для батьків у магазині)</label>
+        <textarea rows="3" placeholder="Детальна інформація про програму, методику, результати..."></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Ціна / місяць (₴)</label>
+          <input type="number" placeholder="2500">
+        </div>
+        <div class="form-row">
+          <label>Формат</label>
+          <select>
+            <option>Онлайн</option>
+            <option>Офлайн</option>
+            <option>Онлайн + Офлайн</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Занять на місяць</label>
+          <input type="number" placeholder="8">
+        </div>
+        <div class="form-row">
+          <label>Макс. учнів у групі</label>
+          <input type="number" placeholder="6">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Вчитель за замовчуванням</label>
+        <select>
+          <option>— Не призначено —</option>
+          <option>Олена Петренко</option>
+          <option>Ірина Мельник</option>
+          <option>Сергій Гонта</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Колір картки в магазині</label>
+        <div class="color-swatches">
+          <div class="color-swatch selected cat-preschool" onclick="selectSwatch(this)" title="Pre-School"></div>
+          <div class="color-swatch cat-school14"  onclick="selectSwatch(this)" title="School 1-4"></div>
+          <div class="color-swatch cat-school511" onclick="selectSwatch(this)" title="School 5-11"></div>
+          <div class="color-swatch cat-courses"   onclick="selectSwatch(this)" title="Курси"></div>
+          <div class="color-swatch cat-exams"     onclick="selectSwatch(this)" title="Іспити"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)" onclick="selectSwatch(this)"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#EC4899,#BE185D)" onclick="selectSwatch(this)"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Знижка при записі (необов'язково)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select style="width:160px"><option>Немає</option><option>% від ціни</option><option>Фіксована ₴</option></select>
+          <input type="number" placeholder="0" style="width:80px">
+          <span style="font-size:12px;color:var(--muted)">Умова: <input placeholder="напр. при оплаті квартал" style="width:180px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Скасувати</button>
+      <button class="btn btn-ghost">Зберегти чернетку</button>
+      <button class="btn btn-primary" onclick="closeModal()">Опублікувати продукт</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const PRODUCTS = [
+  { id:1, cat:'school14',  name:'Ярина School 1–4', sub:'Повний онлайн курс', format:'online',  price:4500, teacher:'Олена Петренко', students:34, active:true,  color:'cat-school14',  desc:'8 основних предметів + факультативи. Математика, Укр. мова, Англ. мова, Читання, Я досліджую світ, Арт-студія.' },
+  { id:2, cat:'school14',  name:'Ярина School 1–4', sub:'Офлайн — повний курс', format:'offline',price:5200, teacher:'Ірина Мельник',  students:18, active:true,  color:'cat-school14',  desc:'Повний офлайн курс 1–4 клас з усіма предметами плюс фізкультура, музика, хореографія.' },
+  { id:3, cat:'courses',   name:'Англійська з носієм', sub:'Онлайн · 8 занять/міс', format:'online', price:1800, teacher:'Native Speaker', students:22, active:true,  color:'cat-courses',   desc:'Розмовна практика з носієм мови. 8 занять на місяць, мікрогрупи до 4 учнів.' },
+  { id:4, cat:'courses',   name:'Шахи (онлайн)',    sub:'8 занять / місяць', format:'online',  price:800,  teacher:'Сергій Гонта',   students:15, active:true,  color:'cat-courses',   desc:'Розвиток логічного мислення. Онлайн, 8 занять на місяць. Від новачка до 2 розряду.' },
+  { id:5, cat:'courses',   name:'Арт-студія',        sub:'Онлайн · 6 занять/міс', format:'online', price:700,  teacher:'Марина Сич',     students:20, active:true,  color:'cat-courses',   desc:'Малювання, ліплення, колаж. 6 занять на місяць онлайн, матеріали надсилаємо.' },
+  { id:6, cat:'exams',     name:'Cambridge Exam Prep', sub:'C1 Advanced · онлайн', format:'online', price:2500, teacher:'Олена Петренко', students:12, active:true,  color:'cat-exams',     desc:'Підготовка до Cambridge C1/B2. Індивідуальні та групові заняття, пробні тести.' },
+  { id:7, cat:'courses',   name:'Швидкочитання',    sub:'Онлайн · 4 заняття/міс', format:'online', price:750,  teacher:'Ірина Мельник',  students:9,  active:true,  color:'cat-courses',   desc:'Методика Шульте + нейроігри. Збільшення швидкості читання у 3–5 разів.' },
+  { id:8, cat:'preschool', name:'Вчимося граючись', sub:'Pre-School · онлайн',    format:'online', price:2200, teacher:'Марина Сич',     students:8,  active:true,  color:'cat-preschool', desc:'Підготовка до школи в ігровій формі. Читання, лічба, розвиток мовлення.' },
+  { id:9, cat:'preschool', name:'Маленький школярик', sub:'Pre-School · онлайн', format:'online',  price:2500, teacher:'Ірина Мельник',  students:6,  active:true,  color:'cat-preschool', desc:'Комплексна підготовка до 1 класу. 5 занять на тиждень онлайн.' },
+  { id:10,cat:'school511', name:'School 5–7 · Повний курс', sub:'Онлайн', format:'online',       price:5800, teacher:'Олена Петренко', students:11, active:true,  color:'cat-school511', desc:'Всі предмети 5–7 клас онлайн. НУШ програма + факультативи.' },
+  { id:11,cat:'school511', name:'Індивід. Математика', sub:'5–11 клас · 1:1',  format:'online',   price:1200, teacher:'— На вибір —',   students:7,  active:true,  color:'cat-school511', desc:'Індивідуальні заняття з математики (алгебра, геометрія). Підготовка до НМТ.' },
+  { id:12,cat:'exams',     name:'ДПА Підготовка',   sub:'4, 9, 11 клас',        format:'online',   price:1200, teacher:'Олена Петренко', students:5,  active:false, color:'cat-exams',     desc:'Підготовка до ДПА з усіх предметів. Групові та індивідуальні заняття.' },
+];
+
+// Subscriptions for student (screen 2)
+const SUBS = [
+  { id:1, name:'Ярина School 1–4 (онлайн)', cat:'school14', color:'#1A2461', price:4500, teacher:'Олена Петренко', status:'active', nextPay:'08.07.2025', lessons:37, total:50, disc:10 },
+  { id:2, name:'Англійська з носієм',        cat:'courses',  color:'#7C3AED', price:1800, teacher:'Native Speaker', status:'active', nextPay:'08.07.2025', lessons:14, total:20, disc:10 },
+  { id:3, name:'Шахи (онлайн)',              cat:'courses',  color:'#16A34A', price:800,  teacher:'Сергій Гонта',  status:'active', nextPay:'08.07.2025', lessons:8,  total:10, disc:10 },
+  { id:4, name:'Арт-студія',                 cat:'courses',  color:'#EC4899', price:700,  teacher:'Марина Сич',    status:'active', nextPay:'08.07.2025', lessons:5,  total:8,  disc:10 },
+  { id:5, name:'Cambridge Exam Prep',        cat:'exams',    color:'#D97706', price:2500, teacher:'Олена Петренко',status:'pending',nextPay:'01.08.2025', lessons:0,  total:20, disc:0  },
+];
+
+// Cart state
+let cart = {};
+let promoApplied = false;
+
+// ── RENDER CATALOG TABLE ──
+function renderTable(catFilter) {
+  const tbody = document.getElementById('products-tbody');
+  const filtered = catFilter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === catFilter);
+  tbody.innerHTML = filtered.map(p => `
+    <tr data-cat="${p.cat}">
+      <td><span class="prod-dot" style="background:${p.active?'var(--green)':'#CBD5E1'}"></span></td>
+      <td>
+        <div class="td-primary">${p.name}</div>
+        <div class="td-sub">${p.sub}</div>
+        <div style="margin-top:4px">${catBadge(p.cat)}</div>
+      </td>
+      <td>${formatChip(p.format)}</td>
+      <td class="price-cell">${p.price.toLocaleString('uk-UA')}₴<span style="font-size:11px;font-weight:400;color:var(--muted)">/міс</span></td>
+      <td><strong>${p.students}</strong></td>
+      <td style="font-weight:700;color:var(--green)">${(p.price*p.students).toLocaleString('uk-UA')}₴</td>
+      <td style="font-size:12px">${p.teacher}</td>
+      <td><button class="toggle ${p.active?'on':'off'}" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-xs" onclick="openModal()">✏️ Ред.</button>
+        <button class="btn btn-ghost btn-xs">📊</button>
+        <button class="btn btn-danger btn-xs">🗑</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function catBadge(cat) {
+  const map = { preschool:'🌟 Pre-School', school14:'📚 School 1–4', school511:'📖 School 5–11', courses:'🎓 Курси', exams:'🏆 Іспити' };
+  const cls = { preschool:'badge-amber', school14:'badge-blue', school511:'badge-teal', courses:'badge-purple', exams:'badge-orange' };
+  return `<span class="badge ${cls[cat]}">${map[cat]}</span>`;
+}
+function formatChip(f) {
+  if (f==='online')  return `<span class="format-chip format-online">🌐 Онлайн</span>`;
+  if (f==='offline') return `<span class="format-chip format-offline">🏫 Офлайн</span>`;
+  return `<span class="format-chip format-both">🌐+🏫 Обидва</span>`;
+}
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('#cat-filter .cat-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(cat);
+}
+
+// ── RENDER SUBSCRIPTIONS ──
+function renderSubs() {
+  const cont = document.getElementById('subs-container');
+  cont.innerHTML = SUBS.map(s => {
+    const discounted = Math.round(s.price * (1 - s.disc/100));
+    const saved = s.price - discounted;
+    const frozen = s.status === 'frozen';
+    const pending = s.status === 'pending';
+    const prog = s.total > 0 ? Math.round(s.lessons/s.total*100) : 0;
+    return `
+    <div class="subscription-card ${frozen?'frozen':''}">
+      <div class="sub-header">
+        <div class="sub-color" style="background:${s.color}"></div>
+        <div class="sub-info">
+          <div class="sub-name">${s.name}</div>
+          <div class="sub-meta">Вчитель: ${s.teacher} · Наступна оплата: ${s.nextPay}</div>
+        </div>
+        <div style="margin:0 8px">
+          ${s.status==='active' ? '<span class="badge badge-green">● Активна</span>' :
+            s.status==='pending' ? '<span class="badge badge-amber">⏳ Стартує незабаром</span>' :
+            '<span class="badge badge-gray">⏸ Заморожено</span>'}
+        </div>
+        <div class="sub-price-col">
+          ${s.disc>0 ? `<div class="sub-original">${s.price.toLocaleString('uk-UA')}₴</div>` : ''}
+          <div class="sub-final">${discounted.toLocaleString('uk-UA')}₴</div>
+          <div class="sub-period">/місяць</div>
+        </div>
+      </div>
+      ${s.total > 0 ? `
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px">
+          <span>Прогрес</span><span>${s.lessons} з ${s.total} занять · ${prog}%</span>
+        </div>
+        <div style="height:6px;background:var(--border);border-radius:3px">
+          <div style="height:100%;width:${prog}%;background:${s.color};border-radius:3px"></div>
+        </div>
+      </div>` : ''}
+      <div class="sub-body">
+        <div class="sub-stat"><div class="l">Базова ціна</div><div class="v">${s.price.toLocaleString('uk-UA')}₴/міс</div></div>
+        <div class="sub-stat"><div class="l">Знижка учня</div><div class="v" style="color:var(--green)">${s.disc>0 ? `−${s.disc}% (−${saved.toLocaleString('uk-UA')}₴)` : '—'}</div></div>
+        <div class="sub-stat"><div class="l">Фінальна ціна</div><div class="v" style="color:var(--blue)">${discounted.toLocaleString('uk-UA')}₴/міс</div></div>
+      </div>
+      <div class="sub-footer">
+        <div class="discount-inline">
+          <label>Знижка:</label>
+          <button class="discount-type-btn active">%</button>
+          <button class="discount-type-btn">₴</button>
+          <input type="number" class="discount-val-input" value="${s.disc}" min="0" max="100" style="width:64px">
+          <button class="btn btn-ghost btn-xs" style="margin-left:4px">Застосувати</button>
+        </div>
+        <button class="btn btn-ghost btn-xs">${frozen?'▶ Відновити':'⏸ Заморозити'}</button>
+        <button class="btn btn-danger btn-xs">✕ Скасувати</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER SHOP ──
+function renderShop(catFilter) {
+  const grid = document.getElementById('shop-grid');
+  const filtered = catFilter === 'all' ? PRODUCTS.filter(p=>p.active) : PRODUCTS.filter(p=>p.cat===catFilter && p.active);
+  grid.innerHTML = filtered.map(p => {
+    const discounted = Math.round(p.price * 0.9);
+    const inCart = cart[p.id] > 0;
+    const qty = cart[p.id] || 0;
+    return `
+    <div class="product-card" id="pcard-${p.id}">
+      <div class="product-card-img ${p.color}">
+        <span class="category-tag">${catLabel(p.cat)}</span>
+        <h3>${p.name}</h3>
+        <p>${p.sub}</p>
+      </div>
+      <div class="product-card-body">
+        <div class="desc">${p.desc.substring(0,80)}…</div>
+        <div class="price-row">
+          <div>
+            <div class="price-main">${discounted.toLocaleString('uk-UA')}₴</div>
+            <div class="price-crossed">${p.price.toLocaleString('uk-UA')}₴/міс</div>
+          </div>
+          <div class="price-save">−10% знижка</div>
+        </div>
+        <div class="qty-row">
+          <button class="qty-btn minus" onclick="changeQty(${p.id},-1)">−</button>
+          <span class="qty-val" id="qty-${p.id}">${qty||1}</span>
+          <button class="qty-btn plus" onclick="changeQty(${p.id},1)">+</button>
+          <button class="add-btn ${inCart?'on':'off'}" id="abtn-${p.id}" onclick="toggleCart(${p.id},${discounted},${p.price},'${p.name}','${p.color}')">
+            ${inCart ? '✓ У кошику' : '+ До кошика'}
+          </button>
+        </div>
+        <button class="detail-btn">Детальніше про курс ↓</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function catLabel(cat) {
+  return { preschool:'Pre-School', school14:'School 1–4', school511:'School 5–11', courses:'Курси', exams:'Іспити' }[cat] || cat;
+}
+function shopFilter(cat, btn) {
+  document.querySelectorAll('#screen-shop .cat-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderShop(cat);
+}
+function changeQty(id, delta) {
+  const el = document.getElementById('qty-'+id);
+  let v = parseInt(el.textContent) + delta;
+  if (v < 1) v = 1;
+  el.textContent = v;
+}
+function toggleCart(id, price, origPrice, name, color) {
+  const btn = document.getElementById('abtn-'+id);
+  if (cart[id]) {
+    delete cart[id];
+    btn.textContent = '+ До кошика'; btn.className='add-btn off';
+  } else {
+    const qty = parseInt(document.getElementById('qty-'+id).textContent);
+    cart[id] = { qty, price, origPrice, name, color };
+    btn.textContent = '✓ У кошику'; btn.className='add-btn on';
+  }
+  updateCart();
+}
+function updateCart() {
+  const keys = Object.keys(cart);
+  const countEl = document.getElementById('cart-count');
+  countEl.textContent = keys.length;
+
+  const listEl = document.getElementById('cart-items-list');
+  const summaryEl = document.getElementById('cart-summary');
+
+  if (keys.length === 0) {
+    listEl.innerHTML = '<div class="cart-empty">Кошик порожній.<br>Оберіть курс зліва.</div>';
+    summaryEl.style.display = 'none';
+    return;
+  }
+  summaryEl.style.display = 'block';
+
+  let rawTotal = 0;
+  listEl.innerHTML = keys.map(id => {
+    const item = cart[id];
+    rawTotal += item.origPrice * item.qty;
+    const dotColor = item.color.includes('cat-') ? '' : `background:${item.color}`;
+    return `<div class="cart-item">
+      <div class="cart-item-dot" style="${dotColor};background:var(--blue-mid)"></div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-meta">${item.qty} міс · ${item.origPrice.toLocaleString('uk-UA')}₴/міс</div>
+      </div>
+      <div class="cart-item-price">${(item.origPrice*item.qty).toLocaleString('uk-UA')}₴</div>
+      <button class="cart-item-remove" onclick="toggleCart(${id},${item.price},${item.origPrice},'${item.name}','')">✕</button>
+    </div>`;
+  }).join('');
+
+  const personalDisc = Math.round(rawTotal * 0.1);
+  let afterPersonal = rawTotal - personalDisc;
+  let promoDisc = 0;
+  if (promoApplied) { promoDisc = Math.round(afterPersonal * 0.1); afterPersonal -= promoDisc; }
+
+  document.getElementById('cart-raw').textContent = rawTotal.toLocaleString('uk-UA')+'₴';
+  document.getElementById('cart-personal-disc').textContent = '−'+personalDisc.toLocaleString('uk-UA')+'₴';
+  document.getElementById('cart-final').textContent = afterPersonal.toLocaleString('uk-UA')+'₴/міс';
+  document.getElementById('cart-promo-disc').textContent = '−'+promoDisc.toLocaleString('uk-UA')+'₴';
+  document.getElementById('promo-row').style.display = promoApplied ? 'flex' : 'none';
+}
+function applyPromo() {
+  const val = document.getElementById('promo-input').value.trim().toUpperCase();
+  const msgEl = document.getElementById('promo-msg');
+  if (val === 'WELCOME10') {
+    promoApplied = true;
+    msgEl.textContent = '✓ Промокод WELCOME10: −10% на залишок';
+    msgEl.style.display = 'block';
+  } else {
+    msgEl.textContent = '✕ Невірний промокод';
+    msgEl.style.color = 'var(--red)';
+    msgEl.style.display = 'block';
+  }
+  updateCart();
+}
+
+// ── MODAL ──
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function selectSwatch(el) {
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function toggleDiscType(btn, type) {
+  btn.closest('.discount-inline,div').querySelectorAll('.discount-type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── SCREEN SWITCH ──
+function switchScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── INIT ──
+renderTable('all');
+renderSubs();
+renderShop('all');
+</script>
+<!-- DEMO NAV (injected) -->
+<div id="demoNav" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;display:flex;gap:4px;background:rgba(26,36,97,.96);backdrop-filter:blur(6px);padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <a href="index.html" data-p="index.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Користувачі</a>
+  <a href="admin-student-profile.html" data-p="admin-student-profile.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Профіль учня</a>
+  <a href="admin-new-student.html" data-p="admin-new-student.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Новий учень</a>
+  <a href="products.html" data-p="products.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Продукти</a>
+</div>
+<script>(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('#demoNav a').forEach(function(a){a.style.background=(a.getAttribute('data-p')===p)?'#F16B11':'transparent';});})();</script>
+</body>
+</html>

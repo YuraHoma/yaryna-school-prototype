@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профіль учня — Адмін · Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF1FB;
+  --orange: #F16B11;
+  --blue: #1A2461; --blue-mid: #4A5096; --blue-light: #EEF2FF;
+  --royal: #3B5BDB; --royal-dark: #2F4BC9;
+  --white: #FFFFFF; --gray: #F4F5FA; --border: #E5E7F0;
+  --text: #1A1A2E; --muted: #7B7D9A;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --red: #DC2626; --red-bg: #FEE2E2;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --purple: #7C3AED; --purple-bg: #F5F3FF;
+  --pink: #EC4899; --pink-bg: #FDF2F8;
+  --teal: #0D9488; --teal-bg: #F0FDFA;
+  --shadow: 0 1px 3px rgba(26,36,97,.06), 0 6px 20px rgba(26,36,97,.05);
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+/* ── ICON SIDEBAR ── */
+.sidebar { width: 54px; background: linear-gradient(180deg,#3B5BDB,#2F4BC9); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; }
+.sidebar .av-top { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; overflow:hidden; }
+.nav-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: background .15s; color: rgba(255,255,255,.7); }
+.nav-icon:hover { background: rgba(255,255,255,.12); color:#fff; }
+.nav-icon.active { background: #fff; color: var(--orange); }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.av-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* ── PAGE ── */
+.page { flex: 1; display: flex; gap: 18px; padding: 22px; overflow-y: auto; }
+
+/* ── LEFT COLUMN ── */
+.left-col { width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+
+/* ── CARD ── */
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-pad { padding: 20px; }
+
+/* profile card */
+.pp-top { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.avatar-xl { width: 64px; height: 64px; border-radius: 50%; background: var(--royal); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.pp-name { font-size: 18px; font-weight: 800; margin-top: 12px; }
+.status-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--green-bg); color: var(--green); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+.pp-btns { display: flex; gap: 8px; margin: 16px 0 4px; }
+.pp-btns .btn { flex: 1; justify-content: center; }
+
+/* info rows (label: value) */
+.info-list { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
+.info-row { font-size: 13px; line-height: 1.4; }
+.info-row .lbl { color: var(--muted); }
+.info-row .val { color: var(--text); font-weight: 600; }
+.info-row .val a { color: var(--royal); text-decoration: underline; cursor: pointer; }
+
+/* card header with edit */
+.card-head2 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.card-head2 .ct { font-size: 15px; font-weight: 800; }
+.edit-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--gray); border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); transition: all .15s; }
+.edit-ic:hover { background: var(--blue-light); color: var(--royal); }
+
+/* parent block in card */
+.parent { padding-top: 14px; }
+.parent + .parent { border-top: 1px solid var(--border); margin-top: 14px; }
+.parent-badges { display: flex; gap: 6px; margin-bottom: 7px; }
+.parent-name { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+
+/* ── RIGHT COLUMN ── */
+.right-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+/* stats bar */
+.stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.stat-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
+.stat-card .v { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1; }
+.stat-card .v.gr { color: var(--green); }
+.stat-card .v.or { color: var(--orange); }
+.stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 7px; }
+
+/* card title bar */
+.card-bar { display: flex; align-items: center; gap: 8px; padding: 18px 22px 4px; }
+.card-bar .ct { font-size: 16px; font-weight: 800; }
+.card-bar .ml { margin-left: auto; display: flex; gap: 8px; }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; white-space: nowrap; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: #D95F0F; }
+.btn-ghost { background: var(--gray); color: var(--text); }
+.btn-ghost:hover { background: var(--border); }
+.btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--muted); }
+.btn-outline:hover { border-color: var(--royal); color: var(--royal); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: none; }
+.btn-danger:hover { background: #FECACA; }
+.btn-blue { background: var(--royal); color: #fff; border: none; }
+.btn-blue:hover { background: var(--royal-dark); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+.btn-row-edit { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: transparent; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); transition: all .15s; }
+.btn-row-edit:hover { background: var(--blue-light); color: var(--royal); }
+
+/* ── BADGE ── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.bg-green  { background: var(--green-bg);  color: var(--green); }
+.bg-amber  { background: var(--amber-bg);  color: var(--amber); }
+.bg-blue   { background: var(--blue-light);color: var(--royal); }
+.bg-purple { background: var(--purple-bg); color: var(--purple); }
+.bg-gray   { background: #EEF0F6;          color: var(--muted); }
+.bg-orange { background: #FFF0E6;          color: var(--orange); }
+.bg-teal   { background: var(--teal-bg);   color: var(--teal); }
+.bg-pink   { background: var(--pink-bg);   color: var(--pink); }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); }
+tbody tr { border-top: 1px solid var(--border); }
+tbody tr:hover { background: #FAFBFE; }
+tbody td { padding: 13px 14px; font-size: 13px; vertical-align: middle; }
+.td-b { font-weight: 600; }
+.td-m { color: var(--muted); }
+
+/* ── PILL TABS ── */
+.tab-nav { display: flex; gap: 8px; padding: 14px 22px 0; }
+.tab-btn { padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--muted); border: none; background: var(--gray); cursor: pointer; border-radius: 9px; transition: all .15s; }
+.tab-btn:hover { background: var(--border); }
+.tab-btn.active { background: var(--orange); color: #fff; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* ── NOTES ── */
+.note-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.note-item:last-child { border-bottom: none; }
+.note-author-row { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.note-av { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.note-author-name { font-size: 13px; font-weight: 700; }
+.note-date { font-size: 12px; color: var(--muted); margin-left: auto; }
+.note-text { font-size: 13px; color: var(--text); line-height: 1.55; }
+.note-add { display: flex; gap: 10px; margin-top: 14px; align-items: stretch; }
+.note-add textarea { flex: 1; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; resize: none; outline: none; font-family: inherit; color: var(--text); }
+.note-add textarea:focus { border-color: var(--royal); }
+
+/* ── REVIEW ── */
+.stars { color: #F59E0B; font-size: 13px; letter-spacing: 1px; }
+.review-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.review-item:last-child { border-bottom: none; }
+
+/* ── GRADE ── */
+.grade { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+.g-hi  { background: var(--green-bg); color: var(--green); }
+.g-mid { background: var(--amber-bg); color: var(--amber); }
+.g-lo  { background: var(--red-bg);   color: var(--red); }
+
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ICON NAV SIDEBAR -->
+<nav class="sidebar">
+  <div class="av-top">🧒</div>
+  <div class="nav-icon">⊞</div>
+  <div class="nav-icon active">👤</div>
+  <div class="nav-icon">📚</div>
+  <div class="nav-icon">💳</div>
+  <div class="nav-icon">💬</div>
+  <div class="nav-icon">🛍</div>
+  <div class="nav-icon">⚙️</div>
+  <div class="sidebar-bottom">
+    <div class="nav-icon">🔔</div>
+    <div class="av-sm">ОС</div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- ════ LEFT COLUMN ════ -->
+  <div class="left-col">
+
+    <!-- Profile card -->
+    <div class="card card-pad">
+      <div class="pp-top">
+        <div class="avatar-xl">МК</div>
+        <div class="pp-name">Марія Коваленко</div>
+        <div class="status-chip">Активний <span style="font-size:11px">✓</span></div>
+      </div>
+      <div class="pp-btns">
+        <button class="btn btn-primary btn-sm" onclick="openCompose()">💬 Написати</button>
+        <button class="btn btn-primary btn-sm" onclick="openDrawer()">✏️ Редагувати</button>
+      </div>
+      <div class="info-list">
+        <div class="info-row"><span class="lbl">Email: </span><span class="val">m.kovalenko@gmail.com</span></div>
+        <div class="info-row"><span class="lbl">Телефон: </span><span class="val">380 50 123 4567</span></div>
+        <div class="info-row"><span class="lbl">Дата народження: </span><span class="val">12.04.2017 (8 років)</span></div>
+        <div class="info-row"><span class="lbl">Місто: </span><span class="val">Київ</span></div>
+        <div class="info-row"><span class="lbl">Останній вхід: </span><span class="val">18.06.2026, 16:45</span></div>
+      </div>
+    </div>
+
+    <!-- Навчальна інформація -->
+    <div class="card card-pad">
+      <div class="card-head2">
+        <div class="ct">Навчальна інформація</div>
+        <button class="edit-ic" onclick="openDrawer('class')" title="Редагувати">✏️</button>
+      </div>
+      <div class="info-list" style="margin-top:0">
+        <div class="info-row"><span class="lbl">Продукт: </span><span class="val">Ярина School 1–4 (онлайн)</span></div>
+        <div class="info-row"><span class="lbl">Клас: </span><span class="val"><a onclick="showToast('Перехід до класу 3-А')">3-А</a></span></div>
+        <div class="info-row"><span class="lbl">Класний керівник: </span><span class="val"><a onclick="showToast('Профіль: Ірина Сидоренко')">Ірина Сидоренко</a></span></div>
+        <div class="info-row"><span class="lbl">Старт навчання: </span><span class="val">08 вересня 2024</span></div>
+      </div>
+    </div>
+
+    <!-- Зв'язані контакти -->
+    <div class="card card-pad">
+      <div class="card-head2">
+        <div class="ct">Зв'язані контакти (2)</div>
+        <button class="edit-ic" onclick="openDrawer('parents')" title="Редагувати">✏️</button>
+      </div>
+
+      <div class="parent">
+        <div class="parent-badges">
+          <span class="badge bg-orange">Мама</span>
+          <span class="badge bg-gray">Спостерігач</span>
+        </div>
+        <div class="parent-name">Тетяна Коваленко</div>
+        <div class="info-list" style="margin-top:0">
+          <div class="info-row"><span class="lbl">Email: </span><span class="val">t.kovalenko@gmail.com</span></div>
+          <div class="info-row"><span class="lbl">Телефон: </span><span class="val">380 50 123 4567</span></div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:11px;width:100%;justify-content:center" onclick="openCompose('Тетяна Коваленко')">💬 Написати в чат</button>
+      </div>
+
+      <div class="parent">
+        <div class="parent-badges">
+          <span class="badge bg-purple">Тато</span>
+          <span class="badge bg-teal">Платник</span>
+        </div>
+        <div class="parent-name">Олег Коваленко</div>
+        <div class="info-list" style="margin-top:0">
+          <div class="info-row"><span class="lbl">Email: </span><span class="val">o.kovalenko@gmail.com</span></div>
+          <div class="info-row"><span class="lbl">Телефон: </span><span class="val">380 50 123 4567</span></div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="margin-top:11px;width:100%;justify-content:center" onclick="openCompose('Олег Коваленко')">💬 Написати в чат</button>
+      </div>
+    </div>
+
+  </div><!-- /left-col -->
+
+  <!-- ════ RIGHT COLUMN ════ -->
+  <div class="right-col">
+
+    <!-- Stats bar -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="v">5</div><div class="lbl">Продукти</div></div>
+      <div class="stat-card"><div class="v">8 190₴</div><div class="lbl">До оплати</div></div>
+      <div class="stat-card"><div class="v">3</div><div class="lbl">Завдань на перевірці</div></div>
+      <div class="stat-card"><div class="v gr">9.1</div><div class="lbl">Середній бал</div></div>
+      <div class="stat-card"><div class="v gr">96%</div><div class="lbl">Відвідуваність</div></div>
+    </div>
+
+    <!-- ══ ПРОДУКТИ ══ -->
+    <div class="card">
+      <div class="card-bar">
+        <div class="ct">Продукти (5)</div>
+        <div class="ml">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('payments')">🧾 Історія оплат</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('add-sub')">+ Додати</button>
+        </div>
+      </div>
+      <div style="padding:8px 8px 14px">
+        <table>
+          <thead>
+            <tr>
+              <th>Продукт</th>
+              <th>Статус</th>
+              <th>Сума</th>
+              <th>Наступний платіж</th>
+              <th>Кіл-сть занять</th>
+              <th style="width:1%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-b">Ярина School 1–4 (онлайн)</td>
+              <td><span class="badge bg-green">Оплачено</span></td>
+              <td>6 500₴</td>
+              <td class="td-m">24.07.2026</td>
+              <td class="td-m">37/50</td>
+              <td><button class="btn-row-edit" title="Редагувати" onclick="openProductEdit('Ярина School 1–4 (онлайн)','paid','6500','2026-07-24')">✏️</button></td>
+            </tr>
+            <tr>
+              <td class="td-b">Англійська з носієм</td>
+              <td><span class="badge bg-green">Оплачено</span></td>
+              <td>1 620₴</td>
+              <td class="td-m">24.07.2026</td>
+              <td class="td-m">14/20</td>
+              <td><button class="btn-row-edit" title="Редагувати" onclick="openProductEdit('Англійська з носієм','paid','1620','2026-07-24')">✏️</button></td>
+            </tr>
+            <tr>
+              <td class="td-b">Шахи (онлайн)</td>
+              <td><span class="badge bg-green">Оплачено</span></td>
+              <td>560₴</td>
+              <td class="td-m">24.07.2026</td>
+              <td class="td-m">4/6</td>
+              <td><button class="btn-row-edit" title="Редагувати" onclick="openProductEdit('Шахи (онлайн)','paid','560','2026-07-24')">✏️</button></td>
+            </tr>
+            <tr>
+              <td class="td-b">Програмування</td>
+              <td><span class="badge bg-amber">Заборгованість</span></td>
+              <td>560₴</td>
+              <td class="td-m">24.06.2026</td>
+              <td class="td-m">6/6</td>
+              <td><button class="btn-row-edit" title="Редагувати" onclick="openProductEdit('Програмування','debt','560','2026-06-24')">✏️</button></td>
+            </tr>
+            <tr>
+              <td class="td-b">Арт-студія</td>
+              <td><span class="badge bg-gray">Не активний</span></td>
+              <td class="td-m">—</td>
+              <td class="td-m">—</td>
+              <td class="td-m">—</td>
+              <td><button class="btn-row-edit" title="Редагувати" onclick="openProductEdit('Арт-студія','inactive','700','')">✏️</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ЗАВДАННЯ ══ -->
+    <div class="card">
+      <div class="card-bar"><div class="ct">Завдання</div></div>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('tasks','pending',this)">На перевірці (3)</button>
+        <button class="tab-btn" onclick="switchTab('tasks','done',this)">Виконані (52)</button>
+      </div>
+
+      <div class="tab-pane active" id="tasks-pending" style="padding:8px 8px 14px">
+        <table>
+          <thead>
+            <tr><th>Завдання</th><th>Предмет</th><th>Тип завдання</th><th>Виконано</th><th style="width:1%"></th></tr>
+          </thead>
+          <tbody>
+            <tr id="speaking-task">
+              <td class="td-b">Speaking: My family</td>
+              <td class="td-m">Англійська мова</td>
+              <td><span class="badge bg-blue">Відеозавдання</span></td>
+              <td class="td-m">24.06.2026</td>
+              <td><button class="btn btn-primary btn-xs" onclick="openReview('Speaking: My family','Англійська мова','Відеозапис','24.06.2026','speaking-task')">Перевірити</button></td>
+            </tr>
+            <tr id="task-math">
+              <td class="td-b">Задачі на ділення</td>
+              <td class="td-m">Математика</td>
+              <td><span class="badge bg-blue">Відкрите питання</span></td>
+              <td class="td-m">24.06.2026</td>
+              <td><button class="btn btn-primary btn-xs" onclick="openReview('Задачі на ділення','Математика','Фото зошита','24.06.2026','task-math')">Перевірити</button></td>
+            </tr>
+            <tr id="task-art">
+              <td class="td-b">Ілюстрація до казки «Ріпка»</td>
+              <td class="td-m">Навчальна грамота</td>
+              <td><span class="badge bg-blue">Аудіювання</span></td>
+              <td class="td-m">24.06.2026</td>
+              <td><button class="btn btn-primary btn-xs" onclick="openReview('Ілюстрація до казки «Ріпка»','Навчальна грамота','Фото роботи','24.06.2026','task-art')">Перевірити</button></td>
+            </tr>
+            <tr id="task-sci">
+              <td class="td-b">Ми досліджуємо ліс</td>
+              <td class="td-m">Я досліджую світ</td>
+              <td><span class="badge bg-blue">Відеозавдання</span></td>
+              <td class="td-m">24.06.2026</td>
+              <td><button class="btn btn-primary btn-xs" onclick="openReview('Ми досліджуємо ліс','Я досліджую світ','Відеозапис','24.06.2026','task-sci')">Перевірити</button></td>
+            </tr>
+            <tr id="task-math2">
+              <td class="td-b">Задачі на множення</td>
+              <td class="td-m">Математика</td>
+              <td><span class="badge bg-blue">Відеозавдання</span></td>
+              <td class="td-m">24.06.2026</td>
+              <td><button class="btn btn-primary btn-xs" onclick="openReview('Задачі на множення','Математика','Фото зошита','24.06.2026','task-math2')">Перевірити</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tab-pane" id="tasks-done" style="padding:8px 8px 14px">
+        <table>
+          <thead><tr><th>Завдання</th><th>Предмет</th><th>Здано</th><th>Оцінка</th></tr></thead>
+          <tbody>
+            <tr><td class="td-b">Ділення з остачею</td><td class="td-m">Математика</td><td class="td-m">14.06</td><td><span class="grade g-hi">10</span></td></tr>
+            <tr><td class="td-b">Диктант — Природа</td><td class="td-m">Укр. мова</td><td class="td-m">12.06</td><td><span class="grade g-hi">9</span></td></tr>
+            <tr><td class="td-b">Шахова партія р.3</td><td class="td-m">Шахи</td><td class="td-m">11.06</td><td><span class="grade g-hi">10</span></td></tr>
+            <tr><td class="td-b">Колаж «Зима»</td><td class="td-m">Арт-студія</td><td class="td-m">09.06</td><td><span class="grade g-hi">9</span></td></tr>
+            <tr><td class="td-b">Задачі на ділення</td><td class="td-m">Математика</td><td class="td-m">06.06</td><td><span class="grade g-mid">8</span></td></tr>
+          </tbody>
+        </table>
+        <div style="padding:12px 14px 0"><button class="btn btn-ghost btn-sm" onclick="openModal('grades')">Всі 52 виконані →</button></div>
+      </div>
+    </div>
+
+    <!-- ══ НОТАТКИ ТА ВІДГУКИ ══ -->
+    <div class="card">
+      <div class="card-bar"><div class="ct">Нотатки та відгуки</div></div>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('notes','internal',this)">Внутрішні (4)</button>
+        <button class="tab-btn" onclick="switchTab('notes','teacher',this)">Відгуки викладачів (12)</button>
+        <button class="tab-btn" onclick="switchTab('notes','student',this)">Відгуки учня (24)</button>
+      </div>
+
+      <div class="tab-pane active" id="notes-internal" style="padding:4px 22px 20px">
+        <div class="note-item">
+          <div class="note-author-row">
+            <div class="note-av" style="background:var(--royal)">ІС</div>
+            <div><div class="note-author-name">Ірина Сидоренко</div><div style="font-size:12px;color:var(--muted)">Класний керівник</div></div>
+            <span class="note-date">14.06.2025</span>
+          </div>
+          <div class="note-text">Дуже старанна. Математика та читання — відмінно. В 2-му семестрі рекомендую Швидкочитання. Англійська потребує більше Speaking-практики.</div>
+        </div>
+        <div class="note-item">
+          <div class="note-author-row">
+            <div class="note-av" style="background:var(--royal)">ІС</div>
+            <div><div class="note-author-name">Ірина Сидоренко</div><div style="font-size:12px;color:var(--muted)">Класний керівник</div></div>
+            <span class="note-date">14.06.2025</span>
+          </div>
+          <div class="note-text">Пропустила 3 заняття у травні — мама повідомила про хворобу. Успішність не постраждала, матеріал надолужила самостійно.</div>
+        </div>
+        <div class="note-add">
+          <textarea id="textarea-internal" rows="2" placeholder="Внутрішня нотатка — не видна батькам..."></textarea>
+          <button class="btn btn-primary" onclick="addNote('internal')">Надіслати</button>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="notes-teacher" style="padding:4px 22px 20px">
+        <div class="note-item">
+          <div class="note-author-row">
+            <div class="note-av" style="background:var(--teal)">ІС</div>
+            <div><div class="note-author-name">Ірина Сидоренко · Математика +5</div><div style="font-size:12px;color:var(--muted)">Класний керівник · видно батькам</div></div>
+            <span class="note-date">14.06.2025</span>
+          </div>
+          <div class="note-text">Маша чудово справляється! Практикуйте вдома: 10 хв читання вголос + таблиця множення. Запрошую на батьківські збори 25 червня.</div>
+        </div>
+        <div class="note-item">
+          <div class="note-author-row">
+            <div class="note-av" style="background:var(--purple)">НС</div>
+            <div><div class="note-author-name">Native Speaker · Англійська</div><div style="font-size:12px;color:var(--muted)">Викладач · видно батькам</div></div>
+            <span class="note-date">10.06.2025</span>
+          </div>
+          <div class="note-text">Maria is doing great with vocabulary! She needs to practice speaking more confidently. Try watching English cartoons at home for 15 min daily.</div>
+        </div>
+        <div class="note-add">
+          <textarea id="textarea-teacher" rows="2" placeholder="Написати батькам від імені адміністрації..."></textarea>
+          <button class="btn btn-primary" onclick="addNote('teacher')">Надіслати</button>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="notes-student" style="padding:4px 22px 20px">
+        <div class="review-item">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div><div style="font-size:13px;font-weight:700">Шахи з Сергієм Гонтою</div><div style="font-size:12px;color:var(--muted)">Урок 8 · 11.06.2025</div></div>
+            <div style="text-align:right"><div class="stars">★★★★★</div><div style="font-size:11px;color:var(--muted)">5/5</div></div>
+          </div>
+          <div class="note-text" style="color:var(--muted)">"Дуже цікавий урок! Я навчилась нової стратегії і виграла у боту 😊 Хочу грати ще!"</div>
+        </div>
+        <div class="review-item">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div><div style="font-size:13px;font-weight:700">Англійська з носієм</div><div style="font-size:12px;color:var(--muted)">Урок 14 · 08.06.2025</div></div>
+            <div style="text-align:right"><div class="stars">★★★★☆</div><div style="font-size:11px;color:var(--muted)">4/5</div></div>
+          </div>
+          <div class="note-text" style="color:var(--muted)">"Було трохи складно говорити, але цікаво. Вчитель дуже добрий і повільно пояснює."</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /right-col -->
+</div><!-- /page -->
+
+
+<!-- ══════════════════════════════════════════ MODALS + DRAWER ══════════════════════════════════════════ -->
+<style>
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(10,15,40,.45); backdrop-filter: blur(2px); z-index: 100; align-items: center; justify-content: center; }
+.modal-backdrop.open { display: flex; }
+.modal-backdrop.drawer-mode { justify-content: flex-end; }
+.modal-box { background: var(--white); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.22); width: 560px; max-width: calc(100vw - 32px); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; animation: popIn .2s ease; }
+@keyframes popIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-drawer { background: var(--white); box-shadow: -8px 0 40px rgba(0,0,0,.18); width: 520px; max-width: 95vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; animation: slideIn .22s ease; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.modal-header { display: flex; align-items: center; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.modal-title { font-size: 16px; font-weight: 800; }
+.modal-close { margin-left: auto; width: 32px; height: 32px; border-radius: 8px; background: var(--gray); border: none; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.modal-close:hover { background: var(--border); color: var(--text); }
+.modal-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-shrink: 0; background: var(--gray); }
+.form-section { margin-bottom: 22px; }
+.form-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.form-row { display: grid; gap: 10px; margin-bottom: 10px; }
+.form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text); }
+.form-label .req { color: var(--red); margin-left: 2px; }
+.form-input, .form-select, .form-textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; font-family: inherit; color: var(--text); background: #fff; transition: border .15s; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--royal); }
+.form-input.readonly { background: var(--gray); color: var(--muted); cursor: not-allowed; }
+.form-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.form-textarea { resize: vertical; min-height: 72px; }
+.parent-block { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.parent-block-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.parent-av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+.role-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+.role-chip { padding: 5px 12px; border: 1.5px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.role-chip.active { border-color: var(--royal); background: var(--blue-light); color: var(--royal); }
+.prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.prod-card { border: 2px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; transition: all .15s; }
+.prod-card:hover { border-color: var(--blue-mid); }
+.prod-card.selected { border-color: var(--royal); background: var(--blue-light); }
+.prod-card .pc-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.prod-card .pc-meta { font-size: 11px; color: var(--muted); }
+.prod-card .pc-price { font-size: 15px; font-weight: 800; color: var(--orange); margin-top: 6px; }
+.confirm-icon { font-size: 40px; text-align: center; margin: 8px 0 12px; }
+.confirm-title { font-size: 18px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+.confirm-text { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
+.drawer-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); padding: 0 24px; flex-shrink: 0; }
+.drawer-tab { padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--muted); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.drawer-tab:hover { color: var(--text); }
+.drawer-tab.active { color: var(--royal); border-bottom-color: var(--royal); }
+.drawer-pane { display: none; }
+.drawer-pane.active { display: block; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info .tl { font-size: 13px; font-weight: 600; }
+.toggle-info .ts { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.toggle { position: relative; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track { position: absolute; inset: 0; border-radius: 11px; background: var(--border); cursor: pointer; transition: .2s; }
+.toggle input:checked + .toggle-track { background: var(--royal); }
+.toggle-track::after { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s; }
+.toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+</style>
+
+<!-- EDIT STUDENT DRAWER -->
+<div class="modal-backdrop drawer-mode" id="backdrop-drawer" onclick="closeOnBackdrop(event,'backdrop-drawer')">
+  <div class="modal-drawer">
+    <div class="modal-header">
+      <div class="avatar-xl" style="width:40px;height:40px;font-size:15px">МК</div>
+      <div><div class="modal-title">Редагувати профіль</div><div style="font-size:12px;color:var(--muted)">Марія Коваленко · STU-2024-0387</div></div>
+      <button class="modal-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" onclick="switchDrawerTab('personal',this)">Особисті</button>
+      <button class="drawer-tab" onclick="switchDrawerTab('parents',this)">Батьки</button>
+      <button class="drawer-tab" onclick="switchDrawerTab('class',this)">Клас</button>
+      <button class="drawer-tab" onclick="switchDrawerTab('security',this)">Безпека</button>
+    </div>
+    <div class="modal-body">
+      <div class="drawer-pane active" id="dpane-personal">
+        <div class="form-section">
+          <div class="form-section-title">ПІБ учня</div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label class="form-label">Прізвище <span class="req">*</span></label><input class="form-input" type="text" value="Коваленко"></div>
+            <div class="form-group"><label class="form-label">Ім'я <span class="req">*</span></label><input class="form-input" type="text" value="Марія"></div>
+            <div class="form-group"><label class="form-label">По батькові</label><input class="form-input" type="text" value="Олегівна"></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Дата народження <span class="req">*</span></label><input class="form-input" type="date" value="2017-04-12"></div>
+            <div class="form-group"><label class="form-label">Місто</label><input class="form-input" type="text" value="Київ"></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">Контакти</div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" value="m.kovalenko@gmail.com"></div>
+            <div class="form-group"><label class="form-label">Телефон</label><input class="form-input" type="tel" value="380 50 123 4567"></div>
+          </div>
+          <div class="form-row"><div class="form-group"><label class="form-label">Примітка</label><textarea class="form-textarea">Переїхала з Полтави у вересні 2024.</textarea></div></div>
+        </div>
+      </div>
+      <div class="drawer-pane" id="dpane-parents">
+        <div class="parent-block">
+          <div class="parent-block-head">
+            <div class="parent-av" style="background:var(--orange)">ТК</div>
+            <div><div style="font-size:13px;font-weight:700">Мама</div><div style="font-size:11px;color:var(--muted)">Основний акаунт</div></div>
+            <label class="toggle" style="margin-left:auto"><input type="checkbox" checked><div class="toggle-track"></div></label>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Прізвище</label><input class="form-input" type="text" value="Коваленко"></div>
+            <div class="form-group"><label class="form-label">Ім'я</label><input class="form-input" type="text" value="Тетяна"></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Телефон</label><input class="form-input" type="tel" value="380 50 123 4567"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" value="t.kovalenko@gmail.com"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0"><label class="form-label">Роль</label><div class="role-toggle" style="margin-top:4px"><span class="role-chip" onclick="pickRole(this)">💳 Платник</span><span class="role-chip active" onclick="pickRole(this)">👁 Спостерігач</span></div></div>
+        </div>
+        <div class="parent-block">
+          <div class="parent-block-head">
+            <div class="parent-av" style="background:var(--purple)">ОК</div>
+            <div><div style="font-size:13px;font-weight:700">Тато</div><div style="font-size:11px;color:var(--muted)">Додатковий акаунт</div></div>
+            <label class="toggle" style="margin-left:auto"><input type="checkbox" checked><div class="toggle-track"></div></label>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Прізвище</label><input class="form-input" type="text" value="Коваленко"></div>
+            <div class="form-group"><label class="form-label">Ім'я</label><input class="form-input" type="text" value="Олег"></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Телефон</label><input class="form-input" type="tel" value="380 50 123 4567"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" value="o.kovalenko@gmail.com"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0"><label class="form-label">Роль</label><div class="role-toggle" style="margin-top:4px"><span class="role-chip active" onclick="pickRole(this)">💳 Платник</span><span class="role-chip" onclick="pickRole(this)">👁 Спостерігач</span></div></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="width:100%">+ Додати ще одного опікуна</button>
+      </div>
+      <div class="drawer-pane" id="dpane-class">
+        <div class="form-section">
+          <div class="form-section-title">Навчальна група</div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Клас</label><select class="form-select"><option>1-А</option><option>2-А</option><option selected>3-А</option><option>4-А</option></select></div>
+            <div class="form-group"><label class="form-label">Програма</label><select class="form-select"><option selected>НУШ</option><option>Класична</option></select></div>
+          </div>
+          <div class="form-row"><div class="form-group"><label class="form-label">Класний керівник</label><select class="form-select"><option selected>Ірина Сидоренко</option><option>Олена Бойко</option></select></div></div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label class="form-label">Старт навчання</label><input class="form-input" type="date" value="2024-09-08"></div>
+            <div class="form-group"><label class="form-label">Статус</label><select class="form-select"><option selected>Активний</option><option>Заморожено</option><option>Відрахований</option></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-pane" id="dpane-security">
+        <div class="form-section">
+          <div class="form-section-title">Параметри безпеки</div>
+          <div class="toggle-row"><div class="toggle-info"><div class="tl">Двофакторна автентифікація</div><div class="ts">SMS або email-код</div></div><label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label></div>
+          <div class="toggle-row"><div class="toggle-info"><div class="tl">Сповіщення про вхід</div><div class="ts">Батьки отримують повідомлення</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+        </div>
+        <div class="form-section" style="margin-bottom:0">
+          <div class="form-section-title">Дії з акаунтом</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-ghost btn-sm" style="justify-content:flex-start" onclick="openModal('reset-pwd')">🔑 Скинути пароль</button>
+            <button class="btn btn-ghost btn-sm" style="justify-content:flex-start" onclick="openModal('freeze')">⏸ Заморозити акаунт</button>
+            <button class="btn btn-danger btn-sm" style="justify-content:flex-start" onclick="openModal('block')">🚫 Заблокувати акаунт</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDrawer()">Скасувати</button>
+      <button class="btn btn-primary" onclick="showSaveToast()">💾 Зберегти зміни</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT EDIT MODAL -->
+<div class="modal-backdrop" id="backdrop-product-edit" onclick="closeOnBackdrop(event,'backdrop-product-edit')">
+  <div class="modal-box" style="width:460px">
+    <div class="modal-header"><span style="font-size:22px">📦</span><div><div class="modal-title">Редагувати продукт</div><div id="pe-name" style="font-size:12px;color:var(--muted)"></div></div><button class="modal-close" onclick="closeModal('product-edit')">✕</button></div>
+    <div class="modal-body" style="padding:18px 24px">
+      <div class="form-row"><div class="form-group"><label class="form-label">Статус</label>
+        <select class="form-select" id="pe-status">
+          <option value="paid">Оплачено</option>
+          <option value="debt">Заборгованість</option>
+          <option value="frozen">Заморожено</option>
+          <option value="inactive">Не активний</option>
+        </select>
+      </div></div>
+      <div class="form-row cols-2">
+        <div class="form-group"><label class="form-label">Сума / міс</label><input class="form-input" id="pe-price" type="number" value="6500"></div>
+        <div class="form-group"><label class="form-label">Наступний платіж</label><input class="form-input" id="pe-next" type="date"></div>
+      </div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Метод оплати</label><select class="form-select"><option selected>Visa ••4521 (мама)</option><option>Нова картка</option><option>Рахунок-фактура</option></select></div></div>
+      <div style="background:var(--gray);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted)">💡 Зміна статусу на «Не активний» призупинить доступ до занять цього продукту.</div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn btn-danger btn-sm" onclick="closeModal('product-edit');showToast('Продукт скасовано')">🗑 Скасувати продукт</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="closeModal('product-edit')">Закрити</button>
+        <button class="btn btn-primary" onclick="closeModal('product-edit');showSaveToast()">💾 Зберегти</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUBSCRIPTION MODAL -->
+<div class="modal-backdrop" id="backdrop-add-sub" onclick="closeOnBackdrop(event,'backdrop-add-sub')">
+  <div class="modal-box">
+    <div class="modal-header"><span style="font-size:22px">📦</span><div class="modal-title">Додати продукт</div><button class="modal-close" onclick="closeModal('add-sub')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">Оберіть продукт</div>
+        <div class="prod-grid">
+          <div class="prod-card selected" onclick="selectProd(this,'6500')"><div class="pc-name">🏫 Ярина School 1–4</div><div class="pc-meta">Ірина Сидоренко · 7 предметів</div><div class="pc-price">6 500₴/міс</div></div>
+          <div class="prod-card" onclick="selectProd(this,'1800')"><div class="pc-name">🌐 Англійська з носієм</div><div class="pc-meta">Native Speaker · 8 занять/міс</div><div class="pc-price">1 800₴/міс</div></div>
+          <div class="prod-card" onclick="selectProd(this,'800')"><div class="pc-name">♟ Шахи (онлайн)</div><div class="pc-meta">Сергій Гонта · 8 занять/міс</div><div class="pc-price">800₴/міс</div></div>
+          <div class="prod-card" onclick="selectProd(this,'700')"><div class="pc-name">🎨 Арт-студія</div><div class="pc-meta">Марина Сич · 6 занять/міс</div><div class="pc-price">700₴/міс</div></div>
+          <div class="prod-card" onclick="selectProd(this,'1200')"><div class="pc-name">💻 Програмування</div><div class="pc-meta">Андрій Ткач · 8 занять/міс</div><div class="pc-price">1 200₴/міс</div></div>
+          <div class="prod-card" onclick="selectProd(this,'900')"><div class="pc-name">⚡ Швидкочитання</div><div class="pc-meta">Ольга Мельник · 4 заняття/міс</div><div class="pc-price">900₴/міс</div></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Ціна та знижка</div>
+        <div class="form-row cols-3">
+          <div class="form-group"><label class="form-label">Базова ціна</label><input class="form-input" id="sub-price" type="number" value="6500"></div>
+          <div class="form-group"><label class="form-label">Знижка %</label><input class="form-input" type="number" value="0" id="sub-disc" oninput="calcFinal()"></div>
+          <div class="form-group"><label class="form-label">Підсумок</label><input class="form-input readonly" id="sub-final" type="text" value="6 500₴" readonly></div>
+        </div>
+      </div>
+      <div class="form-section" style="margin-bottom:0">
+        <div class="form-section-title">Параметри</div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label class="form-label">Дата початку</label><input class="form-input" type="date" value="2026-07-01"></div>
+          <div class="form-group"><label class="form-label">Метод оплати</label><select class="form-select"><option selected>Visa ••4521 (мама)</option><option>Нова картка</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-sub')">Скасувати</button>
+      <button class="btn btn-primary" onclick="showSaveToast();closeModal('add-sub')">+ Підключити</button>
+    </div>
+  </div>
+</div>
+
+<!-- FREEZE CONFIRM -->
+<div class="modal-backdrop" id="backdrop-freeze" onclick="closeOnBackdrop(event,'backdrop-freeze')">
+  <div class="modal-box" style="width:400px">
+    <div class="modal-body" style="padding:28px 28px 20px">
+      <div class="confirm-icon">⏸</div>
+      <div class="confirm-title">Заморозити акаунт?</div>
+      <div class="confirm-text">Марія Коваленко не зможе входити та відвідувати заняття. Продукти призупиняться.</div>
+      <div class="form-row" style="margin-top:16px"><div class="form-group"><label class="form-label">Причина</label><select class="form-select"><option value="">Оберіть...</option><option>Хвороба / відпустка</option><option>Прострочена оплата</option><option>Запит батьків</option></select></div></div>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:12px">
+      <button class="btn btn-ghost" onclick="closeModal('freeze')">Скасувати</button>
+      <button class="btn btn-outline" onclick="showToast('Акаунт заморожено');closeModal('freeze')" style="border-color:var(--amber);color:var(--amber)">⏸ Заморозити</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLOCK CONFIRM -->
+<div class="modal-backdrop" id="backdrop-block" onclick="closeOnBackdrop(event,'backdrop-block')">
+  <div class="modal-box" style="width:400px">
+    <div class="modal-body" style="padding:28px 28px 20px">
+      <div class="confirm-icon">🚫</div>
+      <div class="confirm-title">Заблокувати акаунт?</div>
+      <div class="confirm-text">Доступ для учня та батьків буде відключено, продукти скасовано.</div>
+      <div class="form-row" style="margin-top:16px"><div class="form-group"><label class="form-label">Причина <span class="req">*</span></label><select class="form-select"><option value="">Оберіть...</option><option>Порушення правил</option><option>Неоплачений борг</option><option>Відрахування</option></select></div></div>
+      <div style="background:var(--red-bg);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:12px;color:var(--red)">⚠️ Надішле сповіщення батькам.</div>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:12px">
+      <button class="btn btn-ghost" onclick="closeModal('block')">Скасувати</button>
+      <button class="btn btn-danger" onclick="showToast('Акаунт заблоковано');closeModal('block')" style="background:var(--red);color:#fff">🚫 Заблокувати</button>
+    </div>
+  </div>
+</div>
+
+<!-- TASK REVIEW MODAL -->
+<div class="modal-backdrop" id="backdrop-review" onclick="closeOnBackdrop(event,'backdrop-review')">
+  <div class="modal-box" style="width:540px">
+    <div class="modal-header"><span style="font-size:22px">✍️</span><div><div class="modal-title" id="review-title">Перевірка завдання</div><div id="review-meta" style="font-size:12px;color:var(--muted)"></div></div><button class="modal-close" onclick="closeModal('review')">✕</button></div>
+    <div class="modal-body" style="padding:18px 24px">
+      <div style="background:var(--gray);border-radius:10px;padding:24px;text-align:center;margin-bottom:16px;border:1.5px dashed var(--border)">
+        <div style="font-size:32px;margin-bottom:8px" id="review-file-icon">📄</div>
+        <div style="font-size:13px;font-weight:600" id="review-file-label">Робота учня</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px" id="review-file-type"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="showToast('Відкриття файлу...')">📂 Відкрити файл</button>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:8px">Оцінка (1–12)</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="grade-buttons"></div>
+      </div>
+      <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Коментар для учня</label><textarea id="review-comment" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:inherit;resize:none" rows="3" placeholder="Молодець! Завдання виконано добре..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('review')">Скасувати</button>
+      <button class="btn btn-danger btn-sm" onclick="returnTask()">↩ Доопрацювання</button>
+      <button class="btn btn-primary" onclick="approveTask()">✅ Зарахувати</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPOSE MESSAGE MODAL -->
+<div class="modal-backdrop" id="backdrop-compose" onclick="closeOnBackdrop(event,'backdrop-compose')">
+  <div class="modal-box" style="width:520px">
+    <div class="modal-header"><span style="font-size:22px">💬</span><div class="modal-title">Написати повідомлення</div><button class="modal-close" onclick="closeModal('compose')">✕</button></div>
+    <div class="modal-body" style="padding:18px 24px">
+      <div style="margin-bottom:12px">
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Кому</label>
+        <div id="compose-recipients" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Канал</label>
+        <div style="display:flex;gap:6px">
+          <span id="ch-telegram" class="role-chip active" onclick="pickChannel(this)">Telegram</span>
+          <span id="ch-push" class="role-chip" onclick="pickChannel(this)">Push</span>
+          <span id="ch-email" class="role-chip" onclick="pickChannel(this)">Email</span>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Повідомлення <span style="color:var(--red)">*</span></label>
+        <textarea id="compose-body" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:inherit;resize:none" rows="4" placeholder="Введіть текст..."></textarea>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:right"><span id="compose-count">0</span> / 500</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('compose')">Скасувати</button>
+      <button class="btn btn-primary" onclick="sendMessage()">📤 Надіслати</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESET PASSWORD MODAL -->
+<div class="modal-backdrop" id="backdrop-reset-pwd" onclick="closeOnBackdrop(event,'backdrop-reset-pwd')">
+  <div class="modal-box" style="width:400px">
+    <div class="modal-body" style="padding:28px 28px 16px;text-align:center">
+      <div style="font-size:40px;margin-bottom:12px">🔑</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:8px">Скинути пароль?</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6">Посилання буде надіслано на email мами:<br><strong>t.kovalenko@gmail.com</strong></p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:10px">
+      <button class="btn btn-ghost" onclick="closeModal('reset-pwd')">Скасувати</button>
+      <button class="btn btn-blue" onclick="closeModal('reset-pwd');showToast('Посилання надіслано мамі')">📧 Надіслати</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENTS HISTORY MODAL -->
+<div class="modal-backdrop" id="backdrop-payments" onclick="closeOnBackdrop(event,'backdrop-payments')">
+  <div class="modal-box" style="width:600px">
+    <div class="modal-header"><span style="font-size:22px">🧾</span><div class="modal-title">Історія оплат</div><button class="modal-close" onclick="closeModal('payments')">✕</button></div>
+    <div class="modal-body" style="padding:0">
+      <table>
+        <thead><tr><th style="padding:12px 22px">Дата</th><th>Продукт</th><th>Сума</th><th style="padding:12px 22px 12px 14px">Статус</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:12px 22px" class="td-m">24.06.2026</td><td class="td-b">Ярина School 1–4</td><td>6 500₴</td><td style="padding:12px 22px 12px 14px"><span class="badge bg-green">✓ Сплачено</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-m">24.06.2026</td><td class="td-b">Англійська з носієм</td><td>1 620₴</td><td style="padding:12px 22px 12px 14px"><span class="badge bg-green">✓ Сплачено</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-m">24.06.2026</td><td class="td-b">Шахи (онлайн)</td><td>560₴</td><td style="padding:12px 22px 12px 14px"><span class="badge bg-green">✓ Сплачено</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-m">24.06.2026</td><td class="td-b">Програмування</td><td>560₴</td><td style="padding:12px 22px 12px 14px"><span class="badge bg-amber">Очікує</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-m">24.05.2026</td><td class="td-b">Ярина School 1–4</td><td>6 500₴</td><td style="padding:12px 22px 12px 14px"><span class="badge bg-green">✓ Сплачено</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="showToast('Експорт PDF...')">⬇️ PDF</button>
+      <button class="btn btn-ghost" onclick="closeModal('payments')">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRADES MODAL -->
+<div class="modal-backdrop" id="backdrop-grades" onclick="closeOnBackdrop(event,'backdrop-grades')">
+  <div class="modal-box" style="width:620px">
+    <div class="modal-header"><span style="font-size:22px">📊</span><div class="modal-title">Всі оцінки — Марія Коваленко</div><button class="modal-close" onclick="closeModal('grades')">✕</button></div>
+    <div class="modal-body" style="padding:0">
+      <table>
+        <thead><tr><th style="padding:12px 22px">Завдання</th><th>Предмет</th><th>Дата</th><th style="text-align:center">Оцінка</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:12px 22px" class="td-b">Ділення з остачею</td><td class="td-m">Математика</td><td class="td-m">14.06.2026</td><td style="text-align:center"><span class="grade g-hi">10</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-b">Диктант — Природа</td><td class="td-m">Укр. мова</td><td class="td-m">12.06.2026</td><td style="text-align:center"><span class="grade g-hi">9</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-b">Шахова партія рів. 3</td><td class="td-m">Шахи</td><td class="td-m">11.06.2026</td><td style="text-align:center"><span class="grade g-hi">10</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-b">Колаж «Зима»</td><td class="td-m">Арт-студія</td><td class="td-m">09.06.2026</td><td style="text-align:center"><span class="grade g-hi">9</span></td></tr>
+          <tr><td style="padding:12px 22px" class="td-b">Задачі на ділення</td><td class="td-m">Математика</td><td class="td-m">06.06.2026</td><td style="text-align:center"><span class="grade g-mid">8</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span style="font-size:12px;color:var(--muted);margin-right:auto">Показано 5 з 52</span>
+      <button class="btn btn-ghost" onclick="showToast('Експорт...')">⬇️ Експорт</button>
+      <button class="btn btn-ghost" onclick="closeModal('grades')">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:12px 22px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2);display:none;z-index:300;gap:8px;align-items:center;white-space:nowrap;">✅ Зміни збережено</div>
+
+<script>
+function switchTab(group, id, btn) {
+  document.querySelectorAll('[id^="' + group + '-"]').forEach(p => p.classList.remove('active'));
+  document.getElementById(group + '-' + id).classList.add('active');
+  btn.closest('.tab-nav').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function openDrawer(tab) { _open('backdrop-drawer'); if (tab) { const b = document.querySelector('.drawer-tab[onclick*="' + tab + '"]'); if (b) switchDrawerTab(tab, b); } }
+function closeDrawer() { _close('backdrop-drawer'); }
+function openModal(name) { _open('backdrop-' + name); }
+function closeModal(name) { _close('backdrop-' + name); }
+function _open(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function _close(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+function closeOnBackdrop(e, id) { if (e.target===document.getElementById(id)) _close(id); }
+
+function switchDrawerTab(id, btn) {
+  document.querySelectorAll('.drawer-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('dpane-' + id).classList.add('active');
+  document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function pickRole(chip) { chip.closest('.role-toggle').querySelectorAll('.role-chip').forEach(c => c.classList.remove('active')); chip.classList.add('active'); }
+function pickChannel(chip) { document.querySelectorAll('#ch-telegram,#ch-push,#ch-email').forEach(c => c.classList.remove('active')); chip.classList.add('active'); }
+
+function selectProd(card, price) {
+  card.closest('.prod-grid').querySelectorAll('.prod-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('sub-price').value = price; calcFinal();
+}
+function calcFinal() {
+  const price = +document.getElementById('sub-price').value || 0;
+  const disc = +document.getElementById('sub-disc').value || 0;
+  document.getElementById('sub-final').value = Math.round(price*(1-disc/100)).toLocaleString('uk') + '₴';
+}
+
+/* product edit */
+function openProductEdit(name, status, price, next) {
+  document.getElementById('pe-name').textContent = name;
+  document.getElementById('pe-status').value = status;
+  document.getElementById('pe-price').value = price;
+  document.getElementById('pe-next').value = next;
+  openModal('product-edit');
+}
+
+/* task review */
+let currentTaskId = null;
+function openReview(name, subject, fileType, date, taskId) {
+  currentTaskId = taskId;
+  document.getElementById('review-title').textContent = name;
+  document.getElementById('review-meta').textContent = subject + ' · ' + date;
+  document.getElementById('review-file-type').textContent = fileType;
+  document.getElementById('review-file-icon').textContent = fileType === 'Відеозапис' ? '🎬' : '🖼';
+  document.getElementById('review-file-label').textContent = 'Робота: ' + name;
+  document.getElementById('review-comment').value = '';
+  const gb = document.getElementById('grade-buttons'); gb.innerHTML = '';
+  for (let i = 1; i <= 12; i++) {
+    const btn = document.createElement('button');
+    btn.textContent = i;
+    btn.style.cssText = 'width:36px;height:36px;border-radius:8px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;';
+    const grade = i;
+    btn.onclick = function() {
+      gb.querySelectorAll('button').forEach(b => { b.style.background='#fff'; b.style.borderColor='var(--border)'; b.style.color='var(--text)'; });
+      this.style.background = grade>=9 ? 'var(--green)' : grade>=7 ? 'var(--amber)' : 'var(--red)';
+      this.style.borderColor = 'transparent'; this.style.color = '#fff';
+    };
+    gb.appendChild(btn);
+  }
+  openModal('review');
+}
+function approveTask() {
+  const sel = Array.from(document.querySelectorAll('#grade-buttons button')).find(b => b.style.color === 'rgb(255, 255, 255)' || b.style.color === '#fff');
+  const grade = sel ? sel.textContent : '—';
+  closeModal('review');
+  if (currentTaskId) { const el = document.getElementById(currentTaskId); if (el) { el.style.opacity='0.3'; el.style.transition='opacity .4s'; setTimeout(()=>el.remove(), 500); } }
+  showToast('✅ Зараховано · Оцінка ' + grade);
+}
+function returnTask() { closeModal('review'); showToast('↩ Повернуто на доопрацювання'); }
+
+/* notes */
+function addNote(type) {
+  const ta = document.getElementById('textarea-' + type);
+  const text = ta.value.trim();
+  if (!text) { ta.style.borderColor='var(--red)'; setTimeout(()=>ta.style.borderColor='',1500); return; }
+  const pane = document.getElementById('notes-' + type);
+  const div = document.createElement('div'); div.className = 'note-item';
+  const d = new Date().toLocaleDateString('uk',{day:'2-digit',month:'2-digit',year:'numeric'});
+  div.innerHTML = `<div class="note-author-row"><div class="note-av" style="background:var(--orange)">АД</div><div><div class="note-author-name">Адміністратор</div><div style="font-size:12px;color:var(--muted)">${type==='teacher'?'Видно батькам':'Внутрішня нотатка'}</div></div><span class="note-date">${d}</span></div><div class="note-text">${text.replace(/</g,'&lt;')}</div>`;
+  pane.insertBefore(div, pane.querySelector('.note-add'));
+  ta.value = '';
+  showToast(type==='teacher'?'Надіслано батькам':'Нотатку додано');
+}
+
+/* compose */
+function openCompose(recipient) {
+  const box = document.getElementById('compose-recipients');
+  const list = recipient ? [recipient] : ['Тетяна (мама)','Олег (тато)'];
+  box.innerHTML = list.map(r => `<span style="background:var(--blue-light);color:var(--royal);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer" onclick="this.remove()">${r} ✕</span>`).join('') + '<button style="border:1.5px dashed var(--border);background:none;padding:4px 10px;border-radius:20px;font-size:12px;color:var(--muted);cursor:pointer">+ Додати</button>';
+  openModal('compose');
+}
+document.getElementById('compose-body').addEventListener('input', function() { document.getElementById('compose-count').textContent = this.value.length; });
+function sendMessage() {
+  const b = document.getElementById('compose-body');
+  if (!b.value.trim()) { b.style.borderColor='var(--red)'; setTimeout(()=>b.style.borderColor='',1500); return; }
+  closeModal('compose'); showToast('📤 Повідомлення надіслано');
+}
+
+function copyToClipboard(text, msg) { navigator.clipboard.writeText(text).then(()=>showToast('📋 ' + msg)).catch(()=>showToast('📋 ' + msg)); }
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || '✅ Збережено';
+  t.style.display = 'flex'; clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.style.display='none'; }, 2600);
+}
+function showSaveToast() { showToast('✅ Зміни збережено'); }
+</script>
+<!-- DEMO NAV (injected) -->
+<div id="demoNav" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;display:flex;gap:4px;background:rgba(26,36,97,.96);backdrop-filter:blur(6px);padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <a href="index.html" data-p="index.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Користувачі</a>
+  <a href="admin-student-profile.html" data-p="admin-student-profile.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Профіль учня</a>
+  <a href="admin-new-student.html" data-p="admin-new-student.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Новий учень</a>
+  <a href="products.html" data-p="products.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Продукти</a>
+</div>
+<script>(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('#demoNav a').forEach(function(a){a.style.background=(a.getAttribute('data-p')===p)?'#F16B11':'transparent';});})();</script>
+</body>
+</html>

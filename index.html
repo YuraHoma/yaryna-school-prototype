@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ярина School</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ECEDF8;
+    --sidebar: #C8CBE9;
+    --orange: #F16B11;
+    --orange-light: #FFF0E6;
+    --blue: #1A2461;
+    --blue-mid: #4A5096;
+    --white: #FFFFFF;
+    --card: #FFFFFF;
+    --gray: #F4F5FA;
+    --border: #E5E7F0;
+    --text: #1A1A2E;
+    --muted: #7B7D9A;
+    --green: #16A34A;
+    --green-bg: #DCFCE7;
+    --red: #DC2626;
+    --red-bg: #FEE2E2;
+    --amber: #D97706;
+    --amber-bg: #FEF3C7;
+    --shadow: 0 2px 16px rgba(26,36,97,0.08);
+    --radius: 16px;
+  }
+  body { display: flex; height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 64px; min-width: 64px; height: 100vh;
+    background: linear-gradient(180deg, #C8CBE9 0%, #B4B8DF 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px 0; gap: 4px; position: relative; z-index: 10;
+  }
+  .sidebar-logo { width: 36px; height: 36px; background: var(--blue); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .sidebar-logo span { color: #fff; font-weight: 800; font-size: 13px; }
+  .nav-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; color: var(--blue-mid); }
+  .nav-icon:hover { background: rgba(255,255,255,.4); }
+  .nav-icon.active { background: var(--orange); color: #fff; }
+  .nav-icon svg { width: 20px; height: 20px; }
+  .sidebar-spacer { flex: 1; }
+  .sidebar-bottom { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .page-title { font-size: 13px; color: #C46BB0; font-weight: 600; margin-bottom: 12px; }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* ── SCREEN ── */
+  .screen { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* ── CARD HEADER ── */
+  .card-header { padding: 20px 24px 0; }
+  .card-header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .card-header-row h1 { font-size: 20px; font-weight: 700; color: var(--text); flex: 1; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 0; margin: 0 24px; }
+  .tab { padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; border-radius: 8px 8px 0 0; }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--orange); color: #fff; border-bottom-color: var(--orange); border-radius: 8px 8px 0 0; }
+
+  /* ── ACTIONS ROW ── */
+  .actions-row { display: flex; align-items: center; gap: 8px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--gray); border-radius: 8px; padding: 7px 12px; flex: 1; max-width: 320px; }
+  .search-box input { border: none; background: none; outline: none; font-size: 13px; color: var(--text); width: 100%; }
+  .search-box svg { color: var(--muted); flex-shrink: 0; }
+  .spacer { flex: 1; }
+  .btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: #D95F0F; }
+  .btn-ghost { background: var(--gray); color: var(--muted); }
+  .btn-ghost:hover { background: var(--border); }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--muted); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: none; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* ── TABLE ── */
+  .table-wrap { flex: 1; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; background: var(--gray); position: sticky; top: 0; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: #F8F8FD; }
+  tbody td { padding: 12px 16px; font-size: 13px; }
+  .td-name { font-weight: 600; color: var(--text); }
+  .td-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-gray { background: #F1F2F7; color: var(--muted); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-blue { background: #EEF2FF; color: var(--blue); }
+  .row-actions { display: flex; gap: 4px; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: none; background: var(--gray); color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: var(--border); }
+
+  /* ── USERS SCREEN ── */
+  .user-avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+
+  /* ── PRICING SCREEN ── */
+  .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; overflow: hidden; }
+  .pricing-panel { padding: 24px; overflow-y: auto; }
+  .pricing-panel + .pricing-panel { border-left: 1px solid var(--border); }
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+  .product-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .product-color { width: 8px; height: 40px; border-radius: 4px; flex-shrink: 0; }
+  .product-info { flex: 1; }
+  .product-name { font-size: 14px; font-weight: 600; }
+  .product-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .price-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .price-input { width: 90px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--blue); text-align: right; outline: none; }
+  .price-input:focus { border-color: var(--orange); }
+  .currency { font-size: 12px; color: var(--muted); }
+  .discount-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .discount-badge { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+  .stats-card { background: var(--blue); border-radius: 12px; padding: 20px; color: #fff; margin-top: 20px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .stat-item label { font-size: 11px; opacity: .7; }
+  .stat-item p { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+  /* ── TASK JOURNAL ── */
+  .journal-filters { display: flex; gap: 8px; padding: 14px 24px; border-bottom: 1px solid var(--border); align-items: center; }
+  .type-tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: #fff; color: var(--muted); }
+  .type-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .new-badge { background: var(--orange); color: #fff; border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+  .task-expanded { background: #F8F9FE; border: 1.5px solid var(--border); border-radius: 12px; margin: 8px 16px 0; padding: 16px; }
+  .task-answer { font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 14px; font-style: italic; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .grade-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .grade-input { width: 72px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 700; text-align: center; outline: none; }
+  .comment-input { flex: 1; padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; min-width: 200px; }
+
+  /* ── USER HOME ── */
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; padding: 24px; }
+  .stat-card { background: var(--white); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(26,36,97,.06); }
+  .stat-card .icon { font-size: 24px; margin-bottom: 8px; }
+  .stat-card .value { font-size: 28px; font-weight: 800; color: var(--blue); }
+  .stat-card .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .home-bottom { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; padding: 0 24px 24px; flex: 1; min-height: 0; }
+  .home-card { background: #fff; border-radius: 12px; padding: 20px; overflow-y: auto; }
+  .home-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .lesson-hero { background: linear-gradient(135deg, var(--blue) 0%, #3547A0 100%); border-radius: 12px; padding: 20px; color: #fff; margin-bottom: 12px; }
+  .lesson-hero .tag { font-size: 11px; opacity: .7; margin-bottom: 6px; }
+  .lesson-hero h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .lesson-hero .meta { font-size: 12px; opacity: .7; margin-bottom: 14px; }
+  .lesson-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .lesson-row:last-child { border-bottom: none; }
+  .lesson-num { width: 28px; height: 28px; border-radius: 8px; background: var(--gray); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+  .lesson-num.done { background: var(--green-bg); color: var(--green); }
+  .task-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .task-item:last-child { border-bottom: none; }
+
+  /* ── LESSON SCREEN ── */
+  .lesson-layout { display: grid; grid-template-columns: 1fr 340px; flex: 1; min-height: 0; overflow: hidden; }
+  .lesson-content { padding: 24px; overflow-y: auto; }
+  .video-player { background: #0D1026; border-radius: 12px; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 20px; overflow: hidden; }
+  .video-player .play-btn { width: 60px; height: 60px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .video-bar-wrap { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 16px; background: linear-gradient(0deg, rgba(0,0,0,.7), transparent); }
+  .video-bar { height: 4px; background: rgba(255,255,255,.3); border-radius: 2px; cursor: pointer; }
+  .video-bar-fill { height: 100%; width: 40%; background: var(--orange); border-radius: 2px; }
+  .video-time { font-size: 11px; color: rgba(255,255,255,.8); margin-top: 6px; display: flex; justify-content: space-between; }
+  .lesson-menu { border-left: 1px solid var(--border); overflow-y: auto; }
+  .lesson-menu-header { padding: 20px 20px 12px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .lesson-menu-header span { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer; border-left: 3px solid transparent; }
+  .menu-item:hover { background: var(--gray); }
+  .menu-item.active { background: #EEF2FF; border-left-color: var(--blue); }
+  .menu-item.done .menu-icon { background: var(--green-bg); color: var(--green); }
+  .menu-item.locked { opacity: .5; cursor: not-allowed; }
+  .menu-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--gray); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .menu-item-info .name { font-size: 13px; font-weight: 600; }
+  .menu-item-info .type { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin: 16px 0 8px; }
+  .progress-fill { height: 100%; background: var(--blue); border-radius: 3px; }
+
+  /* ── PARENTS SHOP ── */
+  .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 20px 24px; overflow-y: auto; }
+  .product-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(26,36,97,.07); overflow: hidden; }
+  .product-card-img { height: 100px; display: flex; align-items: flex-end; padding: 14px; }
+  .product-card-img h3 { font-size: 15px; font-weight: 700; color: #fff; }
+  .product-card-img p { font-size: 11px; color: rgba(255,255,255,.75); margin-top: 2px; }
+  .product-card-body { padding: 14px; }
+  .product-card-body .desc { font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
+  .product-card-body .price { font-size: 18px; font-weight: 800; color: var(--blue); }
+  .product-card-body .price-sub { font-size: 11px; color: var(--muted); }
+  .qty-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .qty-btn { width: 34px; height: 34px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; transition: all .1s; }
+  .qty-btn.minus { background: var(--gray); color: var(--muted); }
+  .qty-btn.minus:hover { background: var(--border); }
+  .qty-btn.plus { background: var(--blue); color: #fff; }
+  .qty-btn.plus:hover { background: #0F1847; }
+  .qty-val { width: 40px; text-align: center; font-size: 15px; font-weight: 700; }
+  .add-btn { flex: 1; padding: 8px 0; border-radius: 8px; border: none; background: var(--orange); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .add-btn:hover { background: #D95F0F; }
+  .add-btn.in-cart { background: var(--green-bg); color: var(--green); }
+  .cart-panel { margin: 0 24px 20px; background: #fff; border-radius: 12px; padding: 20px; }
+  .cart-panel h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .cart-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--border); }
+  .cart-total .total-label { font-size: 15px; font-weight: 700; }
+  .cart-total .total-price { font-size: 22px; font-weight: 800; color: var(--blue); }
+
+  /* scroll */
+  .table-wrap::-webkit-scrollbar, .lesson-content::-webkit-scrollbar, .lesson-menu::-webkit-scrollbar, .shop-grid::-webkit-scrollbar { width: 4px; }
+  .table-wrap::-webkit-scrollbar-thumb, .lesson-content::-webkit-scrollbar-thumb, .lesson-menu::-webkit-scrollbar-thumb, .shop-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo"><span>Я</span></div>
+
+  <div class="nav-icon" onclick="switchRole('admin')" title="Адмін" id="role-admin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  </div>
+
+  <div class="nav-icon active" onclick="showScreen('users')" title="Користувачі" id="nav-users">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><circle cx="19" cy="7" r="2"/><path d="M22 21v-1a3 3 0 00-3-3"/></svg>
+  </div>
+
+  <div class="nav-icon" onclick="showScreen('pricing')" title="Ціни" id="nav-pricing">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+  </div>
+
+  <div class="nav-icon" onclick="showScreen('journal')" title="Журнал" id="nav-journal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+  </div>
+
+  <div class="nav-icon" onclick="showScreen('user-home')" title="Учень: Головна" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  </div>
+
+  <div class="nav-icon" onclick="showScreen('lesson')" title="Учень: Урок" id="nav-lesson">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+  </div>
+
+  <div class="nav-icon" onclick="showScreen('shop')" title="Батьки: Магазин" id="nav-shop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+  </div>
+
+  <div class="sidebar-spacer"></div>
+  <div class="sidebar-bottom">
+    <div class="nav-icon" title="Налаштування">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+    <div class="avatar-circle">АД</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <div class="page-title" id="page-title">Адміністрування</div>
+  <div class="card">
+
+    <!-- ══════════ SCREEN: USERS ══════════ -->
+    <div class="screen active" id="screen-users">
+      <div class="card-header">
+        <div class="card-header-row">
+          <h1>Користувачі</h1>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this, 'users-tab-1')">Учні <span style="background:#F16B11;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px;">89</span></div>
+        <div class="tab" onclick="switchTab(this, 'users-tab-2')">Вчителі <span style="margin-left:4px;color:var(--muted);">24</span></div>
+        <div class="tab" onclick="switchTab(this, 'users-tab-3')">Батьки <span style="margin-left:4px;color:var(--muted);">29</span></div>
+        <div class="tab" onclick="switchTab(this, 'users-tab-4')">Неактивні <span style="margin-left:4px;color:var(--muted);">8</span></div>
+        <div class="tab" onclick="switchTab(this, 'users-tab-5')">Випускники <span style="margin-left:4px;color:var(--muted);">21</span></div>
+      </div>
+      <div class="actions-row">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Пошук користувача...">
+        </div>
+        <button class="btn btn-ghost btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Фільтр
+        </button>
+        <button class="btn btn-ghost btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Експорт
+        </button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Додати учня
+        </button>
+      </div>
+
+      <!-- Tab 1: Students -->
+      <div class="table-wrap" id="users-tab-1">
+        <table>
+          <thead><tr>
+            <th>ПІБ / Email</th>
+            <th>Курс / Група</th>
+            <th>Вчитель</th>
+            <th>Останній вхід</th>
+            <th>Статус</th>
+            <th></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#1A2461">МК</div><div><div class="td-name">Марія Коваленко</div><div class="td-sub">m.kovalenko@gmail.com</div></div></div></td>
+              <td><div class="td-name">Cambridge C1</div><div class="td-sub">Група 2</div></td>
+              <td>Олена Петренко</td>
+              <td>Сьогодні, 10:42</td>
+              <td><span class="badge badge-green">● Активний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--red)">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#4A5096">ТБ</div><div><div class="td-name">Тарас Бондаренко</div><div class="td-sub">t.bondarenko@ukr.net</div></div></div></td>
+              <td><div class="td-name">IELTS Academic</div><div class="td-sub">Група 1</div></td>
+              <td>Ірина Мельник</td>
+              <td>Вчора, 18:30</td>
+              <td><span class="badge badge-green">● Активний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--red)">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#7B5EA7">ЮІ</div><div><div class="td-name">Юлія Іванченко</div><div class="td-sub">yu.ivanchenko@gmail.com</div></div></div></td>
+              <td><div class="td-name">Cambridge C1</div><div class="td-sub">Група 2</div></td>
+              <td>Олена Петренко</td>
+              <td>08.06.2026</td>
+              <td><span class="badge badge-amber">● Боржник</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--red)">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#2D6A4F">ОМ</div><div><div class="td-name">Олег Мороз</div><div class="td-sub">o.moroz@yahoo.com</div></div></div></td>
+              <td><div class="td-name">Speaking Club</div><div class="td-sub">Мікрогрупа</div></td>
+              <td>Ірина Мельник</td>
+              <td>14.06.2026</td>
+              <td><span class="badge badge-gray">● Неактивний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn">🔓</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#C0392B">АС</div><div><div class="td-name">Аліна Савченко</div><div class="td-sub">a.savchenko@gmail.com</div></div></div></td>
+              <td><div class="td-name">IELTS General</div><div class="td-sub">Група 3</div></td>
+              <td>Олена Петренко</td>
+              <td>01.06.2026</td>
+              <td><span class="badge badge-red">🚫 Заблокований</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--green)">🔓</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#1A6B3C">ВК</div><div><div class="td-name">Василь Клименко</div><div class="td-sub">v.klimenko@ukr.net</div></div></div></td>
+              <td><div class="td-name">Cambridge B2</div><div class="td-sub">Група 1</div></td>
+              <td>Ірина Мельник</td>
+              <td>10.01.2026</td>
+              <td><span class="badge badge-blue">🎓 Випускник</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" id="users-tab-2" style="display:none">
+        <table>
+          <thead><tr><th>ПІБ / Email</th><th>Предмет / Курси</th><th>Учнів</th><th>Останній вхід</th><th>Статус</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#1A6B3C">ОП</div><div><div class="td-name">Олена Петренко</div><div class="td-sub">o.petrenko@school.ua</div></div></div></td>
+              <td><div class="td-name">Writing, Speaking</div><div class="td-sub">Cambridge C1, B2</div></td>
+              <td>34</td>
+              <td>Сьогодні, 09:15</td>
+              <td><span class="badge badge-green">● Активний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--amber)">⏸</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#4A5096">ІМ</div><div><div class="td-name">Ірина Мельник</div><div class="td-sub">i.melnyk@school.ua</div></div></div></td>
+              <td><div class="td-name">Listening, Reading</div><div class="td-sub">IELTS Academic</div></td>
+              <td>28</td>
+              <td>Вчора, 20:00</td>
+              <td><span class="badge badge-green">● Активний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--amber)">⏸</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#7B7D9A">СГ</div><div><div class="td-name">Сергій Гонта</div><div class="td-sub">s.honta@school.ua</div></div></div></td>
+              <td><div class="td-name">Grammar, Vocabulary</div><div class="td-sub">Speaking Club</div></td>
+              <td>0</td>
+              <td>30.05.2026</td>
+              <td><span class="badge badge-gray">● Неактивний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--green)">▶</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" id="users-tab-3" style="display:none">
+        <table>
+          <thead><tr><th>ПІБ / Email</th><th>Дитина / Курс</th><th>Баланс</th><th>Останній вхід</th><th>Статус</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#1A2461">ОМ</div><div><div class="td-name">Олег Мельник</div><div class="td-sub">o.melnyk@gmail.com</div></div></div></td>
+              <td><div class="td-name">Аня Мельник</div><div class="td-sub">Cambridge C1 · Група 2</div></td>
+              <td style="color:var(--green);font-weight:700">+2 499₴</td>
+              <td>Сьогодні</td>
+              <td><span class="badge badge-green">● Активний</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn">👁</button><button class="icon-btn" style="color:var(--red)">🚫</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#C0392B">НВ</div><div><div class="td-name">Наталія Власенко</div><div class="td-sub">n.vlasenko@ukr.net</div></div></div></td>
+              <td><div class="td-name">Петро Власенко</div><div class="td-sub">IELTS Academic · Гр. 1</div></td>
+              <td style="color:var(--red);font-weight:700">−1 200₴ борг</td>
+              <td>05.06.2026</td>
+              <td><span class="badge badge-red">🚫 Заблокований</span></td>
+              <td><div class="row-actions"><button class="icon-btn">✏️</button><button class="icon-btn" style="color:var(--green)">🔓</button><button class="icon-btn" style="color:var(--red)">🗑</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" id="users-tab-4" style="display:none">
+        <table>
+          <thead><tr><th>ПІБ / Email</th><th>Причина</th><th>Неактивний з</th><th>Роль</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#7B7D9A">ОМ</div><div><div class="td-name">Олег Мороз</div><div class="td-sub">o.moroz@yahoo.com</div></div></div></td>
+              <td>Завершив курс, не поновив</td><td>01.05.2026</td><td>Учень</td>
+              <td><div class="row-actions"><button class="btn btn-sm btn-primary">Повернути</button><button class="icon-btn" style="color:var(--red)">🗑</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#7B7D9A">СГ</div><div><div class="td-name">Сергій Гонта</div><div class="td-sub">s.honta@school.ua</div></div></div></td>
+              <td>Відпустка (заморожено)</td><td>15.05.2026</td><td>Вчитель</td>
+              <td><div class="row-actions"><button class="btn btn-sm btn-primary">Активувати</button><button class="icon-btn" style="color:var(--red)">🗑</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" id="users-tab-5" style="display:none">
+        <table>
+          <thead><tr><th>ПІБ / Email</th><th>Курс</th><th>Вчитель</th><th>Дата закінчення</th><th>Сертифікат</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#1A6B3C">ВК</div><div><div class="td-name">Василь Клименко</div><div class="td-sub">v.klimenko@ukr.net</div></div></div></td>
+              <td>Cambridge B2</td><td>Ірина Мельник</td><td>10.01.2026</td>
+              <td><span class="badge badge-blue">🎓 Видано</span></td>
+              <td><div class="row-actions"><button class="icon-btn">👁</button><button class="icon-btn">📄</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#2D6A4F">СК</div><div><div class="td-name">Сніжана Кравець</div><div class="td-sub">s.kravets@gmail.com</div></div></div></td>
+              <td>IELTS Academic</td><td>Олена Петренко</td><td>20.03.2026</td>
+              <td><span class="badge badge-gray">— Не видано</span></td>
+              <td><div class="row-actions"><button class="icon-btn">👁</button><button class="btn btn-sm btn-primary">Видати</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- /USERS -->
+
+    <!-- ══════════ SCREEN: PRICING ══════════ -->
+    <div class="screen" id="screen-pricing">
+      <div class="card-header">
+        <div class="card-header-row">
+          <h1>Ціни та знижки</h1>
+          <button class="btn btn-primary btn-sm">💾 Зберегти зміни</button>
+        </div>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-panel">
+          <div class="section-title">Продукти та ціни</div>
+          <div class="product-row">
+            <div class="product-color" style="background:#1A2461"></div>
+            <div class="product-info"><div class="product-name">IELTS Academic Intensive</div><div class="product-desc">48 уроків · 4 місяці · поглиблений</div></div>
+            <div class="price-input-wrap"><input class="price-input" value="2499"><span class="currency">₴/міс</span></div>
+          </div>
+          <div class="product-row">
+            <div class="product-color" style="background:#2D6A4F"></div>
+            <div class="product-info"><div class="product-name">Cambridge C1 Advanced</div><div class="product-desc">40 уроків · 3 місяці</div></div>
+            <div class="price-input-wrap"><input class="price-input" value="2999"><span class="currency">₴/міс</span></div>
+          </div>
+          <div class="product-row">
+            <div class="product-color" style="background:#7B5EA7"></div>
+            <div class="product-info"><div class="product-name">Speaking Club Advanced</div><div class="product-desc">8 занять/міс · Live · мікрогрупи</div></div>
+            <div class="price-input-wrap"><input class="price-input" value="1999"><span class="currency">₴/міс</span></div>
+          </div>
+          <div class="product-row">
+            <div class="product-color" style="background:#C0392B"></div>
+            <div class="product-info"><div class="product-name">IELTS General Training</div><div class="product-desc">36 уроків · 3 місяці</div></div>
+            <div class="price-input-wrap"><input class="price-input" value="2199"><span class="currency">₴/міс</span></div>
+          </div>
+          <div class="product-row">
+            <div class="product-color" style="background:#F16B11"></div>
+            <div class="product-info"><div class="product-name">Ярина School 1–4</div><div class="product-desc">Підготовка для школярів</div></div>
+            <div class="price-input-wrap"><input class="price-input" value="1499"><span class="currency">₴/міс</span></div>
+          </div>
+
+          <div class="stats-card" style="margin-top:24px">
+            <div style="font-size:13px;opacity:.7;margin-bottom:4px">Статистика оплат</div>
+            <div class="stats-grid">
+              <div class="stat-item"><label>Активних підписок</label><p>89</p></div>
+              <div class="stat-item"><label>Поточний місяць</label><p>214 500₴</p></div>
+              <div class="stat-item"><label>Боржників</label><p style="color:#FFB347">7</p></div>
+              <div class="stat-item"><label>Прогноз / місяць</label><p>228 000₴</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pricing-panel">
+          <div class="section-title">Знижки та промокоди</div>
+          <div class="discount-row">
+            <div class="discount-badge" style="background:#DCFCE7;color:#16A34A">−15%</div>
+            <div style="flex:1"><div class="product-name">Знижка для сімей</div><div class="product-desc">2+ дітей на курсах одночасно</div></div>
+            <button class="btn btn-ghost btn-sm">✏️</button>
+          </div>
+          <div class="discount-row">
+            <div class="discount-badge" style="background:#FEF3C7;color:#D97706">−10%</div>
+            <div style="flex:1"><div class="product-name">Раннє бронювання</div><div class="product-desc">Оплата за 2 тижні до старту</div></div>
+            <button class="btn btn-ghost btn-sm">✏️</button>
+          </div>
+          <div class="discount-row">
+            <div class="discount-badge" style="background:#EEF2FF;color:#1A2461">−20%</div>
+            <div style="flex:1"><div class="product-name">Квартальна оплата</div><div class="product-desc">Оплата за 3 місяці одразу</div></div>
+            <button class="btn btn-ghost btn-sm">✏️</button>
+          </div>
+          <div class="discount-row">
+            <div class="discount-badge" style="background:#FEE2E2;color:#DC2626">−5%</div>
+            <div style="flex:1"><div class="product-name">Реферальна знижка</div><div class="product-desc">За кожного приведеного учня</div></div>
+            <button class="btn btn-ghost btn-sm">✏️</button>
+          </div>
+          <button class="btn btn-outline" style="margin-top:16px;width:100%">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Додати знижку
+          </button>
+
+          <div style="margin-top:24px">
+            <div class="section-title">Промокоди</div>
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+              <input style="flex:1;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none" placeholder="SUMMER25">
+              <button class="btn btn-primary btn-sm">Додати</button>
+            </div>
+            <div class="product-row" style="padding:10px 0">
+              <div class="product-info"><div class="product-name" style="font-size:13px">WELCOME10</div><div class="product-desc">−10% · 45 використань · ∞</div></div>
+              <span class="badge badge-green">Активний</span>
+              <button class="icon-btn">✏️</button>
+            </div>
+            <div class="product-row" style="padding:10px 0">
+              <div class="product-info"><div class="product-name" style="font-size:13px">SUMMER25</div><div class="product-desc">−25% · 12 використань · до 01.09</div></div>
+              <span class="badge badge-amber">Скоро закінч.</span>
+              <button class="icon-btn">✏️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /PRICING -->
+
+    <!-- ══════════ SCREEN: TASK JOURNAL ══════════ -->
+    <div class="screen" id="screen-journal">
+      <div class="card-header">
+        <div class="card-header-row">
+          <h1>Журнал — Ручна перевірка</h1>
+          <span class="badge badge-amber">12 нових</span>
+          <div class="spacer"></div>
+          <div class="search-box" style="max-width:260px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Пошук...">
+          </div>
+        </div>
+      </div>
+      <div class="journal-filters">
+        <div class="type-tab active">Всі <span class="new-badge">12</span></div>
+        <div class="type-tab">✍️ Відкрите питання <span class="new-badge">7</span></div>
+        <div class="type-tab">🎧 Аудіювання <span class="new-badge">3</span></div>
+        <div class="type-tab">🎬 Відеозавдання <span class="new-badge">2</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Студент / Завдання</th>
+            <th>Тип</th>
+            <th>Урок / Курс</th>
+            <th>Здано</th>
+            <th>Вчитель</th>
+            <th>Дія</th>
+          </tr></thead>
+          <tbody>
+            <tr style="background:#FFFDF5">
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar-sm" style="background:#1A2461">МК</div>
+                  <div>
+                    <div class="td-name">Марія Коваленко</div>
+                    <div class="td-sub">Напишіть лист директору школи</div>
+                  </div>
+                </div>
+                <div class="task-expanded">
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase">Відповідь учня</div>
+                  <div class="task-answer">«Шановний директоре! Звертаюся до Вас з приводу покращення умов навчання у нашому закладі. Вважаю, що необхідно оновити обладнання в кабінетах...»</div>
+                  <div class="grade-row">
+                    <span style="font-size:13px;font-weight:600">Оцінка:</span>
+                    <input class="grade-input" value="8 / 10">
+                    <span style="font-size:13px;font-weight:600">Коментар:</span>
+                    <input class="comment-input" placeholder="Гарна структура, але варто розширити аргументацію...">
+                    <button class="btn btn-primary btn-sm">✓ Зарахувати</button>
+                    <button class="btn btn-ghost btn-sm">↩ На доопрацювання</button>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-blue">✍️ Відкрите</span></td>
+              <td><div class="td-name">Writing Practice</div><div class="td-sub">Cambridge C1</div></td>
+              <td>Сьогодні, 09:14</td>
+              <td>Олена П.</td>
+              <td><button class="btn btn-primary btn-sm" onclick="this.textContent='Згорнути ▲'">Перевіряю ▼</button></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#4A5096">ТБ</div><div><div class="td-name">Тарас Бондаренко</div><div class="td-sub">Прослухайте запис та дайте відповідь</div></div></div></td>
+              <td><span class="badge" style="background:#EEF9FF;color:#0EA5E9">🎧 Аудіо</span></td>
+              <td><div class="td-name">Listening Skills</div><div class="td-sub">IELTS Academic</div></td>
+              <td>Вчора, 18:20</td>
+              <td>Ірина М.</td>
+              <td><button class="btn btn-outline btn-sm">Перевірити</button></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#7B5EA7">ЮІ</div><div><div class="td-name">Юлія Іванченко</div><div class="td-sub">Запишіть відео-презентацію</div></div></div></td>
+              <td><span class="badge" style="background:#FFF0EE;color:#E05A3A">🎬 Відео</span></td>
+              <td><div class="td-name">Speaking Practice</div><div class="td-sub">Cambridge C1</div></td>
+              <td>14.06.2026</td>
+              <td>Ірина М.</td>
+              <td><button class="btn btn-outline btn-sm">Перевірити</button></td>
+            </tr>
+            <tr>
+              <td><div class="user-cell"><div class="user-avatar-sm" style="background:#2D6A4F">ОМ</div><div><div class="td-name">Олег Мороз</div><div class="td-sub">Опишіть переваги вивчення мови</div></div></div></td>
+              <td><span class="badge badge-blue">✍️ Відкрите</span></td>
+              <td><div class="td-name">Essay Writing</div><div class="td-sub">IELTS General</div></td>
+              <td>13.06.2026</td>
+              <td>Олена П.</td>
+              <td><button class="btn btn-outline btn-sm">Перевірити</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- /JOURNAL -->
+
+    <!-- ══════════ SCREEN: USER HOME ══════════ -->
+    <div class="screen" id="screen-user-home">
+      <div class="card-header">
+        <div class="card-header-row">
+          <div>
+            <h1>Привіт, Маріє! 👋</h1>
+            <p style="font-size:13px;color:var(--muted);margin-top:2px">Cambridge C1 · Група 2 · Вчитель: Олена Петренко</p>
+          </div>
+          <div class="spacer"></div>
+          <div style="text-align:right;font-size:13px">
+            <div style="font-weight:700;color:var(--orange)">🔥 12 днів поспіль</div>
+            <div style="color:var(--muted);font-size:11px">Стрік навчання</div>
+          </div>
+        </div>
+      </div>
+      <div style="overflow-y:auto;flex:1">
+        <div class="home-grid">
+          <div class="stat-card">
+            <div class="icon">📈</div>
+            <div class="value">74%</div>
+            <div class="label">Прогрес курсу</div>
+            <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:74%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">📚</div>
+            <div class="value">37 <span style="font-size:16px;color:var(--muted)">/50</span></div>
+            <div class="label">Уроків завершено</div>
+          </div>
+          <div class="stat-card" style="border:2px solid var(--orange)">
+            <div class="icon">✍️</div>
+            <div class="value" style="color:var(--orange)">3</div>
+            <div class="label">Завдань на перевірці</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">⭐</div>
+            <div class="value">8.4</div>
+            <div class="label">Середній бал</div>
+          </div>
+        </div>
+        <div class="home-bottom">
+          <div>
+            <div class="lesson-hero">
+              <div class="tag">📚 Наступний урок · Cambridge C1</div>
+              <h3>Урок 38: Advanced Writing Techniques</h3>
+              <div class="meta">Розділ 4 · Writing for Academic Purposes</div>
+              <button class="btn btn-primary" onclick="showScreen('lesson')">▶ Розпочати урок</button>
+            </div>
+            <div class="home-card">
+              <h3>Останні уроки</h3>
+              <div class="lesson-row">
+                <div class="lesson-num done">✓</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:600">Урок 37: Formal Letters</div><div class="td-sub">Завершено · Оцінка: 9/10</div></div>
+                <button class="btn btn-ghost btn-sm">Повторити</button>
+              </div>
+              <div class="lesson-row">
+                <div class="lesson-num done">✓</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:600">Урок 36: Listening Practice</div><div class="td-sub">Завершено · Оцінка: 8/10</div></div>
+                <button class="btn btn-ghost btn-sm">Повторити</button>
+              </div>
+              <div class="lesson-row">
+                <div class="lesson-num done">✓</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:600">Урок 35: Grammar Review</div><div class="td-sub">Завершено · Оцінка: 10/10 ⭐</div></div>
+                <button class="btn btn-ghost btn-sm">Повторити</button>
+              </div>
+            </div>
+          </div>
+          <div class="home-card">
+            <h3>Завдання на перевірці</h3>
+            <div class="task-item">
+              <span style="font-size:20px">✍️</span>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600">Formal Letter</div>
+                <div class="td-sub">Здано сьогодні · Очікує перевірки</div>
+              </div>
+              <span class="badge badge-amber">В черзі</span>
+            </div>
+            <div class="task-item">
+              <span style="font-size:20px">🎧</span>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600">Listening Response</div>
+                <div class="td-sub">Здано вчора · Перевіряється</div>
+              </div>
+              <span class="badge badge-blue">Перевірка</span>
+            </div>
+            <div class="task-item">
+              <span style="font-size:20px">🎬</span>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600">Speaking Video</div>
+                <div class="td-sub">Здано 3 дні тому</div>
+              </div>
+              <span class="badge badge-green">Оцінено: 9/10</span>
+            </div>
+            <div style="height:1px;background:var(--border);margin:16px 0"></div>
+            <h3>Розклад</h3>
+            <div class="task-item">
+              <span style="font-size:20px">📅</span>
+              <div>
+                <div style="font-size:13px;font-weight:600">Live-урок з Оленою</div>
+                <div class="td-sub">Завтра, 17:00 · Zoom</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /USER HOME -->
+
+    <!-- ══════════ SCREEN: LESSON ══════════ -->
+    <div class="screen" id="screen-lesson">
+      <div class="card-header" style="padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)">
+          <span onclick="showScreen('user-home')" style="cursor:pointer;color:var(--blue)">← Мої уроки</span>
+          <span>›</span><span>Cambridge C1 · Група 2</span>
+          <span>›</span><span style="color:var(--text)">Урок 38: Advanced Writing</span>
+        </div>
+        <div style="margin-top:8px">
+          <div class="progress-bar" style="margin:0"><div class="progress-fill" style="width:60%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">3 з 5 розділів · 60%</div>
+        </div>
+      </div>
+      <div class="lesson-layout">
+        <div class="lesson-content">
+          <div class="video-player">
+            <div class="play-btn">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="video-bar-wrap">
+              <div style="font-size:11px;color:rgba(255,255,255,.9);margin-bottom:6px;font-weight:600">Advanced Writing Techniques — Академічний стиль</div>
+              <div class="video-bar"><div class="video-bar-fill"></div></div>
+              <div class="video-time"><span>9:48</span><span>24:32</span></div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border-radius:12px;padding:20px;border:1px solid var(--border)">
+            <div style="font-size:16px;font-weight:700;margin-bottom:12px">📝 Теорія: Академічний стиль письма</div>
+            <p style="font-size:14px;line-height:1.7;color:var(--text)">Академічний стиль передбачає чіткість, точність і об'єктивність. Уникайте скорочень, розмовних виразів та особистих займенників.</p>
+            <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="background:var(--red-bg);border-radius:8px;padding:12px">
+                <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:6px">❌ НЕ варто</div>
+                <div style="font-size:13px;color:var(--text)">I think that... / It's obvious... / You can see...</div>
+              </div>
+              <div style="background:var(--green-bg);border-radius:8px;padding:12px">
+                <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:6px">✓ Краще</div>
+                <div style="font-size:13px;color:var(--text)">It is evident that... / Research suggests... / This indicates...</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:20px">
+            <button class="btn btn-ghost">← Попередній</button>
+            <button class="btn btn-primary">Наступний розділ →</button>
+          </div>
+        </div>
+
+        <div class="lesson-menu">
+          <div class="lesson-menu-header">Зміст уроку <span>3/5 готово</span></div>
+          <div class="menu-item done">
+            <div class="menu-icon">✅</div>
+            <div class="menu-item-info"><div class="name">Вступ до теми</div><div class="type">Відео · 8 хв</div></div>
+          </div>
+          <div class="menu-item done">
+            <div class="menu-icon">✅</div>
+            <div class="menu-item-info"><div class="name">Структура ессе</div><div class="type">Текст · 5 хв</div></div>
+          </div>
+          <div class="menu-item done">
+            <div class="menu-icon">✅</div>
+            <div class="menu-item-info"><div class="name">Аудіо: зразки (носій)</div><div class="type">Аудіювання · 6 хв</div></div>
+          </div>
+          <div class="menu-item active">
+            <div class="menu-icon" style="background:#EEF2FF;color:var(--blue)">▶</div>
+            <div class="menu-item-info"><div class="name" style="color:var(--blue)">Advanced Writing</div><div class="type" style="color:var(--blue)">Відео · 24 хв ← зараз</div></div>
+          </div>
+          <div class="menu-item locked">
+            <div class="menu-icon">🔒</div>
+            <div class="menu-item-info"><div class="name">Відкрите завдання</div><div class="type">Письмо · Ручна перевірка</div></div>
+          </div>
+          <div style="padding:16px 20px;border-top:1px solid var(--border);margin-top:auto">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Загальний прогрес курсу</div>
+            <div class="progress-bar" style="margin:0 0 6px"><div class="progress-fill" style="width:74%"></div></div>
+            <div style="font-size:12px;color:var(--muted)">37 / 50 уроків</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /LESSON -->
+
+    <!-- ══════════ SCREEN: PARENTS SHOP ══════════ -->
+    <div class="screen" id="screen-shop">
+      <div class="card-header">
+        <div class="card-header-row">
+          <h1>Магазин курсів</h1>
+          <div class="spacer"></div>
+          <div style="background:var(--orange-light);border:1.5px solid var(--orange);border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;color:var(--orange);cursor:pointer">
+            🛒 Кошик · 2 позиції · <span id="cart-total">4 998₴</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;padding-bottom:14px">
+          <div class="search-box" style="max-width:320px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Пошук курсів..."></div>
+          <div class="type-tab active">Всі</div>
+          <div class="type-tab">IELTS</div>
+          <div class="type-tab">Cambridge</div>
+          <div class="type-tab">Speaking</div>
+          <div class="type-tab">Школа</div>
+        </div>
+      </div>
+      <div style="overflow-y:auto;flex:1">
+        <div class="shop-grid">
+
+          <div class="product-card">
+            <div class="product-card-img" style="background:linear-gradient(135deg,#1A2461,#3547A0)">
+              <div><h3>📚 IELTS Academic</h3><p>Intensive · Band 7+</p></div>
+            </div>
+            <div class="product-card-body">
+              <div style="font-size:13px;font-weight:600">IELTS Academic Intensive</div>
+              <div class="desc">48 уроків · 4 місяці · Вчитель: Олена П.</div>
+              <div class="price">2 499₴<span style="font-size:13px;font-weight:400;color:var(--muted)"> / міс</span></div>
+              <div class="price-sub">або 7 100₴ / квартал (−5%)</div>
+              <div class="qty-row">
+                <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+                <span class="qty-val">1</span>
+                <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+                <button class="add-btn" onclick="addToCart(this)">+ До кошика</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-card-img" style="background:linear-gradient(135deg,#2D6A4F,#1B4332)">
+              <div><h3>🎯 Cambridge C1</h3><p>Advanced English</p></div>
+            </div>
+            <div class="product-card-body">
+              <div style="font-size:13px;font-weight:600">Cambridge C1 Advanced</div>
+              <div class="desc">40 уроків · 3 місяці · Вчитель: Ірина М.</div>
+              <div class="price">2 999₴<span style="font-size:13px;font-weight:400;color:var(--muted)"> / міс</span></div>
+              <div class="price-sub">або 8 500₴ / квартал (−5%)</div>
+              <div class="qty-row">
+                <button class="qty-btn minus" onclick="changeQty(this,-1)">−</button>
+                <span class="qty-val" data-initial="2">2</span>
+                <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+                <button class="add-btn in-cart" onclick="removeFromCart(this)">✓ У кошику</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-card-img" style="background:linear-gradient(135deg,#5B21B6,#7C3AED)">
+              <div><h3>🗣️ Speaking Club</h3><p>Advanced · Live</p></div>
+            </div>
+            <div class="product-card-body">
+              <div style="font-size:13px;font-weight:600">Speaking Club Advanced</div>
+              <div class="desc">8 занять / міс · Мікрогрупа 4 · Live</div>
+              <div class="price">1 999₴<span style="font-size:13px;font-weight:400;color:var(--muted)"> / міс</span></div>
+              <div class="price-sub">Можна поєднувати з курсом</div>
+              <div class="qty-row">
+                <button class="qty-btn minus" onclick="changeQty(this,-1)" style="opacity:.4">−</button>
+                <span class="qty-val">0</span>
+                <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+                <button class="add-btn" onclick="addToCart(this)">+ До кошика</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-card-img" style="background:linear-gradient(135deg,#C0392B,#E74C3C)">
+              <div><h3>📝 IELTS General</h3><p>Training · GT Tasks</p></div>
+            </div>
+            <div class="product-card-body">
+              <div style="font-size:13px;font-weight:600">IELTS General Training</div>
+              <div class="desc">36 уроків · 3 місяці · Вчитель: Олена П.</div>
+              <div class="price">2 199₴<span style="font-size:13px;font-weight:400;color:var(--muted)"> / міс</span></div>
+              <div class="price-sub">або 6 200₴ / квартал (−6%)</div>
+              <div class="qty-row">
+                <button class="qty-btn minus" onclick="changeQty(this,-1)" style="opacity:.4">−</button>
+                <span class="qty-val">0</span>
+                <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+                <button class="add-btn" onclick="addToCart(this)">+ До кошика</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-card-img" style="background:linear-gradient(135deg,#F16B11,#E84393)">
+              <div><h3>🌟 Ярина School 1–4</h3><p>Підготовка для школярів</p></div>
+            </div>
+            <div class="product-card-body">
+              <div style="font-size:13px;font-weight:600">Ярина School 1–4 клас</div>
+              <div class="desc">Англійська для дітей · Ігрова методика</div>
+              <div class="price">1 499₴<span style="font-size:13px;font-weight:400;color:var(--muted)"> / міс</span></div>
+              <div class="price-sub">або 4 200₴ / квартал</div>
+              <div class="qty-row">
+                <button class="qty-btn minus" onclick="changeQty(this,-1)" style="opacity:.4">−</button>
+                <span class="qty-val">0</span>
+                <button class="qty-btn plus" onclick="changeQty(this,1)">+</button>
+                <button class="add-btn" onclick="addToCart(this)">+ До кошика</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="cart-panel">
+          <h3>🛒 Кошик (2 позиції)</h3>
+          <div class="cart-item">
+            <div style="flex:1"><div style="font-size:13px;font-weight:600">IELTS Academic Intensive</div><div class="td-sub">×1 місяць</div></div>
+            <div style="font-size:14px;font-weight:700;color:var(--blue)">2 499₴</div>
+            <button class="icon-btn" style="color:var(--red)">✕</button>
+          </div>
+          <div class="cart-item">
+            <div style="flex:1"><div style="font-size:13px;font-weight:600">Cambridge C1 Advanced</div><div class="td-sub">×2 місяці</div></div>
+            <div style="font-size:14px;font-weight:700;color:var(--blue)">2 499₴</div>
+            <button class="icon-btn" style="color:var(--red)">✕</button>
+          </div>
+          <div class="cart-total">
+            <div>
+              <div class="total-label">Разом до оплати</div>
+              <div class="td-sub">Щомісячна підписка · Скасувати будь-коли</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px">
+              <div class="total-price">4 998₴<span style="font-size:14px;font-weight:400;color:var(--muted)">/міс</span></div>
+              <button class="btn btn-primary" style="padding:12px 28px;font-size:15px">Оплатити →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /SHOP -->
+
+  </div><!-- /card -->
+</div><!-- /main -->
+
+<script>
+const pageTitles = {
+  'users':     ['Адміністрування · Користувачі', 'admin'],
+  'pricing':   ['Адміністрування · Ціни', 'admin'],
+  'journal':   ['Адміністрування · Журнал', 'admin'],
+  'user-home': ['Кабінет учня · Головна', 'user'],
+  'lesson':    ['Кабінет учня · Урок', 'user'],
+  'shop':      ['Батьки · Магазин', 'parent'],
+};
+const navMap = {
+  'users': 'nav-users', 'pricing': 'nav-pricing', 'journal': 'nav-journal',
+  'user-home': 'nav-home', 'lesson': 'nav-lesson', 'shop': 'nav-shop'
+};
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelector('#screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-icon').forEach(n => n.classList.remove('active'));
+  const navEl = document.getElementById(navMap[id]);
+  if (navEl) navEl.classList.add('active');
+  const [title] = pageTitles[id] || ['', ''];
+  document.getElementById('page-title').textContent = title;
+}
+function switchTab(el, tabId) {
+  const tabs = el.closest('.card').querySelectorAll('.tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const tableWraps = el.closest('.card').querySelectorAll('[id^="users-tab-"]');
+  tableWraps.forEach(t => t.style.display = 'none');
+  const target = document.getElementById(tabId);
+  if (target) target.style.display = 'block';
+}
+function changeQty(btn, delta) {
+  const row = btn.closest('.qty-row');
+  const val = row.querySelector('.qty-val');
+  let n = parseInt(val.textContent) + delta;
+  if (n < 0) n = 0;
+  val.textContent = n;
+  const minusBtn = row.querySelector('.minus');
+  minusBtn.style.opacity = n === 0 ? '.4' : '1';
+}
+function addToCart(btn) {
+  btn.textContent = '✓ У кошику';
+  btn.classList.add('in-cart');
+  btn.onclick = function() { removeFromCart(this); };
+}
+function removeFromCart(btn) {
+  btn.textContent = '+ До кошика';
+  btn.classList.remove('in-cart');
+  btn.onclick = function() { addToCart(this); };
+}
+function switchRole(role) {}
+</script>
+<!-- DEMO NAV (injected) -->
+<div id="demoNav" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;display:flex;gap:4px;background:rgba(26,36,97,.96);backdrop-filter:blur(6px);padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <a href="index.html" data-p="index.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Користувачі</a>
+  <a href="admin-student-profile.html" data-p="admin-student-profile.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Профіль учня</a>
+  <a href="admin-new-student.html" data-p="admin-new-student.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Новий учень</a>
+  <a href="products.html" data-p="products.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Продукти</a>
+</div>
+<script>(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('#demoNav a').forEach(function(a){a.style.background=(a.getAttribute('data-p')===p)?'#F16B11':'transparent';});})();</script>
+</body>
+</html>

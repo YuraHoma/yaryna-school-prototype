@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профілі — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ECEDF8; --sidebar: #C8CBE9;
+  --orange: #F16B11; --orange-light: #FFF3EB;
+  --blue: #1A2461; --blue-mid: #4A5096; --blue-light: #EEF2FF;
+  --white: #FFFFFF; --gray: #F4F5FA; --border: #E5E7F0;
+  --text: #1A1A2E; --muted: #7B7D9A;
+  --green: #16A34A; --green-bg: #DCFCE7; --green-light: #F0FDF4;
+  --red: #DC2626; --red-bg: #FEE2E2;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --purple: #7C3AED; --purple-bg: #F5F3FF;
+  --pink: #EC4899; --pink-bg: #FDF2F8;
+  --teal: #0D9488; --teal-bg: #F0FDFA;
+  --shadow: 0 2px 16px rgba(26,36,97,.08); --radius: 14px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── ROLE VISIBILITY ── */
+.only-admin, .only-teacher, .only-parent, .only-admin-teacher { display: none !important; }
+.view-admin   .only-admin         { display: block  !important; }
+.view-admin   .only-admin-teacher { display: block  !important; }
+.view-teacher .only-teacher       { display: block  !important; }
+.view-teacher .only-admin-teacher { display: block  !important; }
+.view-parent-mom .only-parent     { display: block  !important; }
+.view-parent-dad .only-parent     { display: block  !important; }
+
+/* flex variants */
+.flex-only-admin, .flex-only-teacher, .flex-only-parent, .flex-only-admin-teacher { display: none !important; }
+.view-admin   .flex-only-admin         { display: flex !important; }
+.view-admin   .flex-only-admin-teacher { display: flex !important; }
+.view-teacher .flex-only-teacher       { display: flex !important; }
+.view-teacher .flex-only-admin-teacher { display: flex !important; }
+.view-parent-mom .flex-only-parent     { display: flex !important; }
+.view-parent-dad .flex-only-parent     { display: flex !important; }
+
+/* hide from specific roles */
+.view-teacher .no-teacher { display: none !important; }
+.view-parent-mom .no-parent, .view-parent-dad .no-parent { display: none !important; }
+.view-parent-dad .no-dad { display: none !important; }
+.view-parent-mom .no-mom { display: none !important; }
+
+/* ── ROLE SWITCHER ── */
+.role-switcher-bar {
+  background: var(--white); border-radius: var(--radius);
+  padding: 12px 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.rs-label { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; text-transform: uppercase; letter-spacing: .5px; }
+.rs-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rs-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 2px solid transparent; background: var(--gray);
+  color: var(--muted); transition: all .15s;
+}
+.rs-chip:hover { color: var(--text); background: var(--border); }
+.rs-chip.rs-admin.active  { background: #FEF2E7; color: var(--orange); border-color: var(--orange); }
+.rs-chip.rs-teacher.active{ background: var(--blue-light); color: var(--blue); border-color: var(--blue); }
+.rs-chip.rs-mom.active    { background: var(--teal-bg); color: var(--teal); border-color: var(--teal); }
+.rs-chip.rs-dad.active    { background: var(--purple-bg); color: var(--purple); border-color: var(--purple); }
+.rs-desc { margin-left: auto; font-size: 11px; color: var(--muted); background: var(--gray); padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+
+/* role context banners */
+.rcb { border-radius: 10px; padding: 10px 16px; font-size: 12px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rcb-admin   { background: #FEF2E7; color: var(--orange);  border-left: 3px solid var(--orange); }
+.rcb-teacher { background: var(--blue-light); color: var(--blue); border-left: 3px solid var(--blue); }
+.rcb-mom     { background: var(--teal-bg);  color: var(--teal);   border-left: 3px solid var(--teal); }
+.rcb-dad     { background: var(--purple-bg);color: var(--purple);  border-left: 3px solid var(--purple); }
+.rcb strong { font-weight: 700; }
+.rcb a { color: inherit; cursor: pointer; text-decoration: underline; }
+
+/* ── NAV ── */
+.top-nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; gap: 0; height: 56px; }
+.top-nav .logo { font-size: 16px; font-weight: 800; color: var(--blue); margin-right: 32px; }
+.top-nav .back { font-size: 13px; color: var(--muted); cursor: pointer; margin-right: 8px; }
+.top-nav .breadcrumb { font-size: 13px; color: var(--text); }
+.profile-tabs-nav { display: flex; gap: 2px; margin-left: auto; }
+.profile-tab-btn { padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: none; color: var(--muted); transition: all .15s; }
+.profile-tab-btn:hover { background: var(--gray); color: var(--text); }
+.profile-tab-btn.active { background: var(--blue); color: #fff; }
+
+/* ── LAYOUT ── */
+.page-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+.profile-screen { display: none; }
+.profile-screen.active { display: block; }
+
+/* ── PROFILE HEADER ── */
+.profile-header { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 32px; display: flex; align-items: flex-start; gap: 24px; margin-bottom: 20px; }
+.avatar-lg { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.profile-meta { flex: 1; }
+.profile-meta h1 { font-size: 22px; font-weight: 800; color: var(--text); }
+.profile-meta .sub { font-size: 13px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-green  { background: var(--green-bg);  color: var(--green); }
+.badge-red    { background: var(--red-bg);    color: var(--red); }
+.badge-amber  { background: var(--amber-bg);  color: var(--amber); }
+.badge-gray   { background: #F1F2F7;          color: var(--muted); }
+.badge-blue   { background: var(--blue-light);color: var(--blue); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+.badge-pink   { background: var(--pink-bg);   color: var(--pink); }
+.badge-teal   { background: var(--teal-bg);   color: var(--teal); }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; white-space: nowrap; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: #D95F0F; }
+.btn-ghost { background: var(--gray); color: var(--text); }
+.btn-ghost:hover { background: var(--border); }
+.btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--muted); }
+.btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+.btn-danger { background: var(--red-bg); color: var(--red); }
+.btn-danger:hover { background: #FCA5A5; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+/* ── CARDS ── */
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.card + .card { margin-top: 16px; }
+.card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card-title .count { background: var(--orange); color: #fff; border-radius: 20px; padding: 1px 8px; font-size: 11px; }
+
+/* ── STAT CARDS ── */
+.stat-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.stat-card .icon { font-size: 22px; margin-bottom: 8px; }
+.stat-card .val { font-size: 28px; font-weight: 800; color: var(--blue); line-height: 1; }
+.stat-card .val.orange { color: var(--orange); }
+.stat-card .val.green  { color: var(--green); }
+.stat-card .val.red    { color: var(--red); }
+.stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.stat-card .sub-val { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ── PROGRESS ── */
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--blue); }
+.progress-fill.orange { background: var(--orange); }
+.progress-fill.green  { background: var(--green); }
+
+/* ── INFO ROWS ── */
+.info-row { display: flex; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .lbl { font-size: 12px; color: var(--muted); min-width: 140px; flex-shrink: 0; margin-top: 2px; }
+.info-row .val { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+.info-row .val.link { color: var(--blue); cursor: pointer; text-decoration: underline; }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 8px 12px; text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; background: var(--gray); }
+thead th:first-child { border-radius: 8px 0 0 8px; }
+thead th:last-child { border-radius: 0 8px 8px 0; }
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:hover { background: #F9F9FD; }
+tbody td { padding: 11px 12px; font-size: 13px; }
+.td-name { font-weight: 600; }
+.td-muted { color: var(--muted); font-size: 12px; }
+
+/* ── GRADE CHIP ── */
+.grade { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 26px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+.grade-high { background: var(--green-bg); color: var(--green); }
+.grade-mid  { background: var(--amber-bg); color: var(--amber); }
+.grade-low  { background: var(--red-bg);   color: var(--red); }
+
+/* ── ACTIVITY ── */
+.activity-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.activity-text { font-size: 13px; line-height: 1.4; }
+.activity-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ── SCHEDULE ── */
+.schedule-grid { display: grid; grid-template-columns: 60px repeat(5, 1fr); gap: 4px; }
+.sched-header { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; padding: 6px; }
+.sched-time   { font-size: 11px; color: var(--muted); display: flex; align-items: center; }
+.sched-cell   { border-radius: 6px; padding: 6px 8px; font-size: 11px; min-height: 36px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.sched-cell.empty  { background: var(--gray); }
+.sched-cell.lesson { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.sched-cell.extra  { background: var(--pink-bg); color: var(--pink); font-weight: 600; }
+.sched-cell.chess  { background: var(--green-bg); color: var(--green); font-weight: 600; }
+
+/* ── PAYMENT BLOCK ── */
+.payment-status { background: linear-gradient(135deg, var(--blue), #3547A0); border-radius: 12px; padding: 20px; color: #fff; }
+.payment-status .plan-name  { font-size: 12px; opacity: .75; margin-bottom: 4px; }
+.payment-status .plan-price { font-size: 28px; font-weight: 800; }
+.payment-status .plan-cycle { font-size: 12px; opacity: .75; }
+.payment-status .plan-due   { margin-top: 12px; font-size: 12px; opacity: .75; }
+.payment-status .plan-due strong { color: #fff; opacity: 1; }
+
+/* ── NOTIF TOGGLE ── */
+.notif-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.notif-row:last-child { border-bottom: none; }
+.notif-label { font-size: 13px; }
+.notif-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.toggle { width: 40px; height: 22px; border-radius: 11px; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: background .2s; }
+.toggle.on  { background: var(--green); }
+.toggle.off { background: var(--border); }
+.toggle::after { content:''; width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 3px; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle.on::after  { left: 21px; }
+.toggle.off::after { left: 3px; }
+
+/* ── CHILD CARD ── */
+.child-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; display: flex; gap: 14px; align-items: flex-start; }
+.child-card + .child-card { margin-top: 10px; }
+.child-card .child-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.child-card .child-info { flex: 1; }
+.child-card .child-name { font-size: 14px; font-weight: 700; }
+.child-card .child-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.child-card .child-stats { display: flex; gap: 16px; margin-top: 8px; }
+.child-card .child-stat { font-size: 12px; }
+.child-card .child-stat strong { display: block; font-size: 16px; font-weight: 800; color: var(--blue); }
+
+/* ── PARENT SUBTABS ── */
+.parent-sub-nav { display: flex; gap: 6px; margin-bottom: 20px; }
+.psub-btn { padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; background: var(--gray); color: var(--muted); cursor: pointer; transition: all .15s; }
+.psub-btn.active { background: var(--blue); color: #fff; }
+
+/* ── SUBJECT PERF CARD ── */
+.subj-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.subj-card .subj-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.subj-card .subj-avg  { font-size: 18px; font-weight: 800; color: var(--blue); }
+.subj-card .subj-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ── NOTE BOXES ── */
+.note-box    { background: var(--blue-light); border-left: 3px solid var(--blue);  border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: var(--blue-mid); line-height: 1.5; }
+.warning-box { background: var(--amber-bg);   border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: var(--amber); line-height: 1.5; }
+.danger-box  { background: var(--red-bg);     border-left: 3px solid var(--red);   border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: var(--red); line-height: 1.5; }
+
+/* ── STARS ── */
+.stars { color: #F59E0B; letter-spacing: 1px; }
+.section-gap { margin-top: 20px; }
+.tag { display: inline-flex; padding: 3px 10px; background: var(--gray); border-radius: 6px; font-size: 12px; color: var(--muted); margin: 2px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body class="view-admin">
+
+<div class="top-nav">
+  <div class="logo">Я Ярина School</div>
+  <span class="back">← Користувачі</span>
+  <span class="breadcrumb">/ Профіль</span>
+  <div class="profile-tabs-nav">
+    <button class="profile-tab-btn active" onclick="switchProfile('student', this)">👤 Профіль учня</button>
+    <button class="profile-tab-btn" onclick="switchProfile('parent', this)">👨‍👩‍👧 Батьки</button>
+    <button class="profile-tab-btn" onclick="switchProfile('staff', this)">🎓 Вчитель</button>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<!-- ══════════════════════════════════════
+     STUDENT PROFILE — МАРІЯ КОВАЛЕНКО
+══════════════════════════════════════ -->
+<div class="profile-screen active" id="profile-student">
+
+  <!-- ── ROLE SWITCHER ── -->
+  <div class="role-switcher-bar">
+    <span class="rs-label">Перегляд як</span>
+    <div class="rs-chips">
+      <button class="rs-chip rs-admin active" data-role="admin" onclick="setRole('admin',this)">🔑 Адміністратор</button>
+      <button class="rs-chip rs-teacher" data-role="teacher" onclick="setRole('teacher',this)">🎓 Кл.кер. Ірина</button>
+      <button class="rs-chip rs-mom" data-role="parent-mom" onclick="setRole('parent-mom',this)">👩 Мама Тетяна</button>
+      <button class="rs-chip rs-dad" data-role="parent-dad" onclick="setRole('parent-dad',this)">👨 Тато Олег</button>
+    </div>
+    <div class="rs-desc" id="role-desc">Повний доступ · фінанси, знижки, безпека</div>
+  </div>
+
+  <!-- Role context banners (one per role, all hidden by default) -->
+  <div class="rcb rcb-teacher only-teacher">
+    🎓 <strong>Ви класний керівник 3-А класу</strong> · Ірина Сидоренко · 22 учні · Марія входить у ваш клас ·
+    <a>Написати батькам</a> · <a>Додати нотатку</a>
+  </div>
+  <div class="rcb rcb-mom only-parent no-dad">
+    👩 <strong>Тетяна Коваленко · мама</strong> · Основний платник підписок · Visa ••4521 · Наступна оплата 08.07.2025
+  </div>
+  <div class="rcb rcb-dad only-parent no-mom">
+    👨 <strong>Олег Коваленко · тато</strong> · Спостерігач · Оплатою керує Тетяна Коваленко (мама)
+  </div>
+
+  <!-- ── PROFILE HEADER ── -->
+  <div class="profile-header">
+    <div class="avatar-lg" style="background:linear-gradient(135deg,#1A2461,#4A5096)">МК</div>
+    <div class="profile-meta">
+      <h1>Марія Коваленко</h1>
+      <div class="sub">
+        <!-- Contact info — admin & teacher see; parents see own contact -->
+        <span class="no-parent">✉️ m.kovalenko@gmail.com</span>
+        <span class="no-parent">📱 +380 67 123 45 67 (мама Тетяна)</span>
+        <span class="no-parent">🎂 12.04.2017 (8 років)</span>
+        <span class="only-parent">📚 3-А клас · Ярина School</span>
+        <span class="only-parent">🎂 12.04.2017 · 8 років</span>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge badge-green">● Активний</span>
+        <span class="badge badge-blue">3-А клас · Ярина School</span>
+        <span class="badge badge-purple no-parent">5 підписок</span>
+        <span style="font-size:12px;color:var(--muted)">Учень з 08.09.2024</span>
+        <span style="font-size:12px;color:var(--orange);font-weight:700">🔥 12 днів стрік</span>
+      </div>
+    </div>
+    <!-- Admin actions -->
+    <div class="header-actions flex-only-admin">
+      <button class="btn btn-ghost btn-sm">✉️ Написати</button>
+      <button class="btn btn-ghost btn-sm">✏️ Редагувати</button>
+      <button class="btn btn-outline btn-sm">+ Підписка</button>
+      <button class="btn btn-danger btn-sm">🚫 Заблокувати</button>
+    </div>
+    <!-- Teacher actions -->
+    <div class="header-actions flex-only-teacher">
+      <button class="btn btn-ghost btn-sm">✉️ Написати батькам</button>
+      <button class="btn btn-ghost btn-sm">📝 Додати нотатку</button>
+      <button class="btn btn-primary btn-sm">📊 Журнал оцінок →</button>
+    </div>
+    <!-- Parent actions -->
+    <div class="header-actions flex-only-parent">
+      <button class="btn btn-ghost btn-sm">✉️ Написати вчителю</button>
+      <button class="btn btn-ghost btn-sm">📅 Розклад</button>
+    </div>
+  </div>
+
+  <!-- ── STATS ROW ── -->
+  <!-- Admin / Parents: 4 stat cards -->
+  <div class="grid-4 no-teacher">
+    <div class="stat-card">
+      <div class="icon">📦</div>
+      <div class="val">5</div>
+      <div class="lbl">Активних підписок</div>
+      <div class="sub-val">+1 стартує 01.08.2025</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">⭐</div>
+      <div class="val green">9.1</div>
+      <div class="lbl">Середній бал</div>
+      <div class="sub-val">За 52 оцінені завдання</div>
+    </div>
+    <div class="stat-card no-parent">
+      <div class="icon">💳</div>
+      <div class="val orange" style="font-size:22px">8 190₴</div>
+      <div class="lbl">До оплати / міс</div>
+      <div class="sub-val">Знижка 10% · 08.07.2025</div>
+    </div>
+    <div class="stat-card only-parent">
+      <div class="icon">📅</div>
+      <div class="val" style="font-size:22px">08.07</div>
+      <div class="lbl">Наступна оплата</div>
+      <div class="sub-val">8 190₴ · Visa ••4521</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">📅</div>
+      <div class="val">96%</div>
+      <div class="lbl">Відвідуваність</div>
+      <div class="sub-val">Пропущено 3 з 75 занять</div>
+    </div>
+  </div>
+  <!-- Teacher: 3 stat cards (no financial) -->
+  <div class="grid-3 only-teacher">
+    <div class="stat-card">
+      <div class="icon">⭐</div>
+      <div class="val green">9.1</div>
+      <div class="lbl">Середній бал</div>
+      <div class="sub-val">7 предметів · 52 завдання</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">✍️</div>
+      <div class="val orange">3</div>
+      <div class="lbl">Завдань на перевірці</div>
+      <div class="sub-val">Найстаріше — 2 дні тому</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">📅</div>
+      <div class="val">96%</div>
+      <div class="lbl">Відвідуваність</div>
+      <div class="sub-val">Пропущено 3 з 75 занять</div>
+    </div>
+  </div>
+
+  <!-- ── MAIN CONTENT GRID ── -->
+  <div class="grid-2 section-gap">
+
+    <!-- ═══════════════ LEFT COLUMN ═══════════════ -->
+    <div>
+
+      <!-- CLASS INFO — all roles see this -->
+      <div class="card">
+        <div class="card-title">📋 Навчальна інформація</div>
+        <div class="info-row"><span class="lbl">Клас / ступінь</span><span class="val">3-А клас · НУШ програма</span></div>
+        <div class="info-row"><span class="lbl">Класний керівник</span><span class="val link">Ірина Сидоренко</span></div>
+        <div class="info-row"><span class="lbl">Основний курс</span><span class="val">Ярина School 1–4 (онлайн)</span></div>
+        <div class="info-row"><span class="lbl">Поточний тиждень</span><span class="val">Тиждень 41 · Ділення з остачею</span></div>
+        <div class="info-row no-parent"><span class="lbl">Мама</span><span class="val">Тетяна Коваленко · <a style="color:var(--teal);cursor:pointer">+380 67 123 45 67</a></span></div>
+        <div class="info-row no-parent"><span class="lbl">Тато</span><span class="val">Олег Коваленко · <a style="color:var(--purple);cursor:pointer">+380 50 987 65 43</a></span></div>
+        <div class="info-row only-parent"><span class="lbl">Дата початку</span><span class="val">08 вересня 2024</span></div>
+        <div class="info-row no-parent"><span class="lbl">ID учня</span><span class="val" style="font-family:monospace;font-size:12px">STU-2024-0387</span></div>
+      </div>
+
+      <!-- ── SUBSCRIPTIONS — Admin + Parents see full cards, Teacher sees status chip only ── -->
+
+      <!-- Full subscription block: ADMIN + PARENTS -->
+      <div class="card no-teacher" style="margin-top:16px">
+        <div class="card-title">
+          💳 Підписки та оплати <span class="count">5</span>
+          <div style="margin-left:auto"><button class="btn btn-ghost btn-sm only-admin">Менеджмент →</button></div>
+        </div>
+
+        <!-- Total banner -->
+        <div style="background:linear-gradient(135deg,var(--blue),#3547A0);border-radius:10px;padding:14px 16px;color:#fff;margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:100px">
+            <div style="font-size:11px;opacity:.7;margin-bottom:2px">Без знижок</div>
+            <div style="font-size:13px;font-weight:700;text-decoration:line-through;opacity:.6">9 100₴/міс</div>
+          </div>
+          <div style="flex:1;min-width:100px;text-align:center">
+            <div style="font-size:11px;opacity:.7;margin-bottom:2px">Знижка клієнта</div>
+            <div style="font-size:15px;font-weight:800;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px">−10% · −910₴</div>
+          </div>
+          <div style="flex:1;min-width:100px;text-align:right">
+            <div style="font-size:11px;opacity:.7;margin-bottom:2px">До оплати</div>
+            <div style="font-size:22px;font-weight:800">8 190₴</div>
+            <div style="font-size:11px;opacity:.7">Visa ••4521 · 08.07.2025</div>
+          </div>
+        </div>
+
+        <!-- Subscription cards -->
+        <!-- Sub 1 -->
+        <div style="border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <div style="width:4px;height:36px;border-radius:2px;background:var(--blue);flex-shrink:0"></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Ярина School 1–4 (онлайн)</div>
+              <div style="font-size:11px;color:var(--muted)">Ірина Сидоренко · 7 предметів</div>
+            </div>
+            <span class="badge badge-green" style="font-size:10px">● Активна</span>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted);text-decoration:line-through">4 500₴</div>
+              <div style="font-size:16px;font-weight:800;color:var(--blue)">4 050₴</div>
+            </div>
+          </div>
+          <div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>37 з 50 занять</span><span>74%</span></div><div class="progress-bar"><div class="progress-fill" style="width:74%"></div></div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--muted)">Наст. оплата: 08.07.2025</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">⏸ Заморозити</button>
+            <button class="btn btn-danger btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">✕</button>
+          </div>
+        </div>
+
+        <!-- Sub 2 -->
+        <div style="border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <div style="width:4px;height:36px;border-radius:2px;background:var(--purple);flex-shrink:0"></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Англійська з носієм</div>
+              <div style="font-size:11px;color:var(--muted)">Native Speaker · 8 занять/міс</div>
+            </div>
+            <span class="badge badge-green" style="font-size:10px">● Активна</span>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted);text-decoration:line-through">1 800₴</div>
+              <div style="font-size:16px;font-weight:800;color:var(--blue)">1 620₴</div>
+            </div>
+          </div>
+          <div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>14 з 20 занять</span><span>70%</span></div><div class="progress-bar"><div class="progress-fill" style="width:70%;background:var(--purple)"></div></div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--muted)">Наст. оплата: 08.07.2025</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">⏸ Заморозити</button>
+            <button class="btn btn-danger btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">✕</button>
+          </div>
+        </div>
+
+        <!-- Sub 3 -->
+        <div style="border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <div style="width:4px;height:36px;border-radius:2px;background:var(--green);flex-shrink:0"></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Шахи (онлайн)</div>
+              <div style="font-size:11px;color:var(--muted)">Сергій Гонта · 8 занять/міс</div>
+            </div>
+            <span class="badge badge-green" style="font-size:10px">● Активна</span>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted);text-decoration:line-through">800₴</div>
+              <div style="font-size:16px;font-weight:800;color:var(--blue)">720₴</div>
+            </div>
+          </div>
+          <div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>8 з 10 занять</span><span>80%</span></div><div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--green)"></div></div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--muted)">Наст. оплата: 08.07.2025</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">⏸ Заморозити</button>
+            <button class="btn btn-danger btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">✕</button>
+          </div>
+        </div>
+
+        <!-- Sub 4 -->
+        <div style="border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <div style="width:4px;height:36px;border-radius:2px;background:var(--pink);flex-shrink:0"></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Арт-студія</div>
+              <div style="font-size:11px;color:var(--muted)">Марина Сич · 6 занять/міс</div>
+            </div>
+            <span class="badge badge-green" style="font-size:10px">● Активна</span>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted);text-decoration:line-through">700₴</div>
+              <div style="font-size:16px;font-weight:800;color:var(--blue)">630₴</div>
+            </div>
+          </div>
+          <div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>5 з 8 занять</span><span>63%</span></div><div class="progress-bar"><div class="progress-fill" style="width:63%;background:var(--pink)"></div></div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--muted)">Наст. оплата: 08.07.2025</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">⏸ Заморозити</button>
+            <button class="btn btn-danger btn-sm only-admin no-dad" style="font-size:11px;padding:4px 10px">✕</button>
+          </div>
+        </div>
+
+        <!-- Sub 5 — pending -->
+        <div style="border:1.5px dashed var(--border);border-radius:10px;padding:12px 14px;background:#FAFAFA">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="width:4px;height:36px;border-radius:2px;background:var(--amber);flex-shrink:0"></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Cambridge Exam Prep</div>
+              <div style="font-size:11px;color:var(--muted)">Старт: 01.08.2025</div>
+            </div>
+            <span class="badge badge-amber" style="font-size:10px">⏳ Незабаром</span>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:var(--muted)">2 500₴ −10%</div>
+              <div style="font-size:16px;font-weight:800;color:var(--blue)">2 250₴</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-ghost btn-sm">📄 Історія оплат</button>
+          <button class="btn btn-outline btn-sm only-admin no-dad">+ Підписка</button>
+          <!-- Dad sees read-only note -->
+          <div class="only-parent no-mom" style="font-size:12px;color:var(--muted);padding:6px 0;margin-left:auto">🔒 Оплатою керує мама · тільки перегляд</div>
+        </div>
+      </div><!-- /subscriptions block -->
+
+      <!-- TEACHER: payment status chip (no prices) -->
+      <div class="card only-teacher" style="margin-top:16px">
+        <div class="card-title">💳 Статус підписки</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+          <div style="background:var(--green-bg);color:var(--green);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700">● 5 підписок · Активна</div>
+          <span style="font-size:12px;color:var(--muted)">Наступна оплата: 08.07.2025</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);padding:6px 0;border-top:1px solid var(--border);margin-top:4px">
+          🔒 Деталі фінансів доступні лише адміністратору школи
+        </div>
+      </div>
+
+      <!-- TEACHER: Subject performance breakdown -->
+      <div class="card only-teacher" style="margin-top:16px">
+        <div class="card-title">📊 Успішність за предметами
+          <span style="font-size:11px;color:var(--muted);font-weight:400;margin-left:4px">Ваші 7 предметів</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="subj-card">
+            <div class="subj-name">📐 Математика <span class="subj-avg grade-high" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">9.4</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+            <div class="subj-meta">12 оцінок · пропусків 0</div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-name">🌐 Англійська <span class="subj-avg grade-mid" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">8.6</span></div>
+            <div class="progress-bar"><div class="progress-fill orange" style="width:86%"></div></div>
+            <div class="subj-meta">10 оцінок · пропусків 1</div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-name">📖 Читання <span class="subj-avg grade-high" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">9.8</span></div>
+            <div class="progress-bar"><div class="progress-fill green" style="width:98%"></div></div>
+            <div class="subj-meta">8 оцінок · пропусків 0</div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-name">📝 Укр. мова <span class="subj-avg grade-mid" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">8.5</span></div>
+            <div class="progress-bar"><div class="progress-fill orange" style="width:85%"></div></div>
+            <div class="subj-meta">9 оцінок · пропусків 0</div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-name">🔬 Я досліджую <span class="subj-avg grade-high" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">9.5</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:95%"></div></div>
+            <div class="subj-meta">6 оцінок · пропусків 0</div>
+          </div>
+          <div class="subj-card">
+            <div class="subj-name">✏️ Навч. грамота <span class="subj-avg grade-high" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">9.7</span></div>
+            <div class="progress-bar"><div class="progress-fill green" style="width:97%"></div></div>
+            <div class="subj-meta">7 оцінок · пропусків 0</div>
+          </div>
+          <div class="subj-card" style="grid-column:span 2">
+            <div class="subj-name">💻 Інформатика <span class="subj-avg grade-mid" style="width:auto;height:auto;border-radius:6px;padding:2px 8px;font-size:13px">8.5</span></div>
+            <div class="progress-bar"><div class="progress-fill orange" style="width:85%"></div></div>
+            <div class="subj-meta">4 оцінки · пропусків 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES: Admin + Teacher see internal; all see "to parents" notes -->
+      <div class="card" style="margin-top:16px">
+        <!-- Internal teacher notes — admin + teacher only -->
+        <div class="only-admin-teacher">
+          <div class="card-title">📝 Нотатки вчителя
+            <span style="font-size:11px;color:var(--muted);font-weight:400">(внутрішні · батьки не бачать)</span>
+          </div>
+          <div class="note-box" style="margin-bottom:8px">Дуже старанна. Математика та читання — відмінно. Рекомендую у 2-му семестрі Швидкочитання. Англійська потребує більше практики Speaking.</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Ірина Сидоренко · 10.06.2025</div>
+          <div class="warning-box" style="margin-bottom:8px">Пропустила 3 заняття у травні — мама повідомила через хворобу. Успішність не постраждала.</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Ірина Сидоренко · 01.06.2025</div>
+          <textarea style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;resize:none;outline:none;font-family:inherit" rows="2" placeholder="Внутрішня нотатка (лише для вчителів та адміністрації)..."></textarea>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button class="btn btn-ghost btn-sm">Зберегти внутрішню</button>
+            <button class="btn btn-outline btn-sm">Написати батькам</button>
+          </div>
+        </div>
+        <!-- Notes to parents — all roles see -->
+        <div>
+          <div class="card-title" style="margin-top:0" id="notes-to-parents-title">💬 Повідомлення батькам
+            <span style="font-size:11px;color:var(--green);font-weight:400">Видно батькам</span>
+          </div>
+          <div style="background:var(--green-light);border:1px solid var(--green-bg);border-radius:8px;padding:12px;font-size:13px;color:var(--text)">
+            Маша чудово впорується. Радимо попрактикувати вдома: 10 хв усного читання та 5 хв таблиці множення щодня. До зустрічі на батьківських зборах 25 червня!
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px">Ірина Сидоренко · 14.06.2025</div>
+        </div>
+      </div>
+
+    </div><!-- /LEFT COLUMN -->
+
+    <!-- ═══════════════ RIGHT COLUMN ═══════════════ -->
+    <div>
+
+      <!-- GRADES TABLE — all roles -->
+      <div class="card">
+        <div class="card-title">📊 Останні оцінки <span class="count">10</span></div>
+        <table>
+          <thead><tr><th>Завдання</th><th>Предмет</th><th>Дата</th><th>Оцінка</th></tr></thead>
+          <tbody>
+            <tr><td class="td-name">Ділення з остачею</td><td><span class="badge badge-blue" style="font-size:10px">📐 Математика</span></td><td class="td-muted">14.06</td><td><span class="grade grade-high">10</span></td></tr>
+            <tr><td class="td-name">Speaking: My family</td><td><span class="badge badge-purple" style="font-size:10px">🌐 Англ.</span></td><td class="td-muted">13.06</td><td><span class="grade grade-mid">8</span></td></tr>
+            <tr><td class="td-name">Диктант — Природа</td><td><span class="badge badge-green" style="font-size:10px">📝 Укр.мова</span></td><td class="td-muted">12.06</td><td><span class="grade grade-high">9</span></td></tr>
+            <tr><td class="td-name">Шахова партія рівень 3</td><td><span class="badge badge-gray" style="font-size:10px">♟ Шахи</span></td><td class="td-muted">11.06</td><td><span class="grade grade-high">10</span></td></tr>
+            <tr><td class="td-name">Колаж «Зима»</td><td><span class="badge badge-pink" style="font-size:10px">🎨 Арт</span></td><td class="td-muted">09.06</td><td><span class="grade grade-high">9</span></td></tr>
+            <tr><td class="td-name">Ми досліджуємо ліс</td><td><span class="badge badge-teal" style="font-size:10px">🔬 Я досл.</span></td><td class="td-muted">07.06</td><td><span class="grade grade-high">10</span></td></tr>
+          </tbody>
+        </table>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%">Переглянути всі 52 оцінки</button>
+      </div>
+
+      <!-- SCHEDULE — parents see this; admin and teacher see activity instead -->
+      <div class="card only-parent" style="margin-top:16px">
+        <div class="card-title">📅 Розклад на тиждень</div>
+        <div class="schedule-grid">
+          <div></div>
+          <div class="sched-header">Пн</div><div class="sched-header">Вт</div>
+          <div class="sched-header">Ср</div><div class="sched-header">Чт</div><div class="sched-header">Пт</div>
+
+          <div class="sched-time">09:00</div>
+          <div class="sched-cell lesson">Математика</div>
+          <div class="sched-cell lesson">Англійська</div>
+          <div class="sched-cell lesson">Математика</div>
+          <div class="sched-cell lesson">Читання</div>
+          <div class="sched-cell lesson">Укр.мова</div>
+
+          <div class="sched-time">10:30</div>
+          <div class="sched-cell lesson">Я досліджую</div>
+          <div class="sched-cell lesson">Укр.мова</div>
+          <div class="sched-cell lesson">Я досліджую</div>
+          <div class="sched-cell lesson">Інформатика</div>
+          <div class="sched-cell lesson">Навч.грамота</div>
+
+          <div class="sched-time">14:00</div>
+          <div class="sched-cell chess">Шахи</div>
+          <div class="sched-cell empty"></div>
+          <div class="sched-cell empty"></div>
+          <div class="sched-cell extra">Арт-студія</div>
+          <div class="sched-cell empty"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;background:var(--blue-light);border-radius:2px"></div>Основні предмети</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;background:var(--pink-bg);border-radius:2px"></div>Арт-студія</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;background:var(--green-bg);border-radius:2px"></div>Шахи</div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY — admin + teacher see this -->
+      <div class="card no-parent" style="margin-top:16px">
+        <div class="card-title">🕐 Активність</div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--green)"></div>
+          <div><div class="activity-text">Завершила урок — Ділення з остачею (10/10 ⭐)</div><div class="activity-time">Сьогодні, 10:42</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--purple)"></div>
+          <div><div class="activity-text">Завдання Speaking: My family здано на перевірку</div><div class="activity-time">Вчора, 17:15</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--pink)"></div>
+          <div><div class="activity-text">Завершила Арт-студія — Колаж «Зима»</div><div class="activity-time">09.06.2025</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--orange)"></div>
+          <div><div class="activity-text">Пропустила заняття англійської — хвороба</div><div class="activity-time">07.06.2025</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--green)"></div>
+          <div><div class="activity-text">Виграла партію рівень 3 ♟ (+50 рейтингу)</div><div class="activity-time">11.06.2025</div></div>
+        </div>
+      </div>
+
+      <!-- TEACHER: Quick parent contacts -->
+      <div class="card only-teacher" style="margin-top:16px">
+        <div class="card-title">👨‍👩‍👧 Швидкий контакт з батьками</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding:4px 0">
+          <div style="flex:1;min-width:180px;border:1.5px solid var(--border);border-radius:10px;padding:12px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px">ТК</div>
+              <div>
+                <div style="font-size:13px;font-weight:700">Тетяна Коваленко</div>
+                <div style="font-size:11px;color:var(--muted)">мама · основний платник</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📱 +380 67 123 45 67<br>✉️ tetyana.k@gmail.com<br>💬 Telegram: @tetyana_k</div>
+            <button class="btn btn-ghost btn-sm" style="width:100%">✉️ Написати</button>
+          </div>
+          <div style="flex:1;min-width:180px;border:1.5px solid var(--border);border-radius:10px;padding:12px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px">ОК</div>
+              <div>
+                <div style="font-size:13px;font-weight:700">Олег Коваленко</div>
+                <div style="font-size:11px;color:var(--muted)">тато · спостерігач</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📱 +380 50 987 65 43<br>✉️ oleg.k@gmail.com<br>💬 Telegram: @oleg_koval</div>
+            <button class="btn btn-ghost btn-sm" style="width:100%">✉️ Написати</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY — admin only -->
+      <div class="card only-admin" style="margin-top:16px">
+        <div class="card-title">⚙️ Доступ і безпека</div>
+        <div class="info-row"><span class="lbl">Останній вхід</span><span class="val">Сьогодні, 10:38 · Chrome / macOS</span></div>
+        <div class="info-row"><span class="lbl">Реєстрація через</span><span class="val">Google OAuth (мама Тетяна)</span></div>
+        <div class="info-row"><span class="lbl">2FA</span><span class="val"><span class="badge badge-gray">Вимкнено</span></span></div>
+        <div class="info-row"><span class="lbl">Основний платник</span><span class="val link">Тетяна Коваленко</span></div>
+        <div class="info-row"><span class="lbl">Спостерігач</span><span class="val link">Олег Коваленко</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-ghost btn-sm">🔑 Скинути пароль</button>
+          <button class="btn btn-danger btn-sm">🚫 Заблокувати</button>
+        </div>
+      </div>
+
+      <!-- PARENT: Notifications -->
+      <div class="card only-parent" style="margin-top:16px">
+        <div class="card-title">🔔 Мої сповіщення</div>
+        <div class="notif-row"><div><div class="notif-label">Нові оцінки</div><div class="notif-sub">Одразу після виставлення</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+        <div class="notif-row"><div><div class="notif-label">Пропуски занять</div><div class="notif-sub">Якщо дитина не з'явилась</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+        <div class="notif-row"><div><div class="notif-label">Нагадування про оплату</div><div class="notif-sub">За 3 дні до списання</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+        <div class="notif-row"><div><div class="notif-label">Повідомлення від вчителя</div><div class="notif-sub">Email + Telegram</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+        <div class="notif-row"><div><div class="notif-label">Новини школи</div><div class="notif-sub">Щотижня</div></div><button class="toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      </div>
+
+    </div><!-- /RIGHT COLUMN -->
+  </div><!-- /grid-2 -->
+
+  <!-- ── ADMIN DISCOUNT PANEL — full width, admin only ── -->
+  <div class="card section-gap only-admin">
+    <div class="card-title">🎁 Управління знижками — Марія Коваленко
+      <span style="font-size:11px;font-weight:400;color:var(--muted);margin-left:6px">Тільки для адміністраторів</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div style="background:var(--gray);border-radius:10px;padding:16px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">Загальна знижка акаунту</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Застосовується до всіх підписок. Для лояльних клієнтів.</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost btn-sm" style="font-weight:800">%</button>
+          <button class="btn btn-outline btn-sm">₴</button>
+          <input type="number" value="10" style="width:70px;text-align:center;font-weight:700;font-size:15px;border:1.5px solid var(--border);border-radius:8px;padding:6px;outline:none">
+          <span style="font-size:13px;color:var(--green);font-weight:700">= −910₴/міс</span>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto">Зберегти</button>
+        </div>
+      </div>
+      <div style="background:var(--gray);border-radius:10px;padding:16px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">Причина знижки</div>
+        <textarea style="width:100%;resize:none;font-size:13px;color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:8px;outline:none;background:#fff" rows="3">Сімейна знижка — 2 дитини у школі. Погоджено директором 08.01.2025.</textarea>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Індивідуальна знижка на продукт (перевизначає загальну)</div>
+    <table>
+      <thead><tr><th>Продукт</th><th>Базова ціна</th><th>Знижка</th><th>Тип</th><th>Фінальна ціна</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><div style="font-weight:600">Ярина School 1–4 (онлайн)</div></td><td>4 500₴/міс</td><td><input type="number" value="10" style="width:56px;text-align:center;border:1.5px solid var(--border);border-radius:6px;padding:4px;font-size:13px;outline:none"></td><td><select style="font-size:12px;border:1.5px solid var(--border);border-radius:6px;padding:4px"><option>%</option><option>₴</option></select></td><td style="font-weight:700;color:var(--blue)">4 050₴</td><td><button class="btn btn-ghost btn-sm" style="font-size:11px">✓</button></td></tr>
+        <tr><td><div style="font-weight:600">Англійська з носієм</div></td><td>1 800₴/міс</td><td><input type="number" value="10" style="width:56px;text-align:center;border:1.5px solid var(--border);border-radius:6px;padding:4px;font-size:13px;outline:none"></td><td><select style="font-size:12px;border:1.5px solid var(--border);border-radius:6px;padding:4px"><option>%</option><option>₴</option></select></td><td style="font-weight:700;color:var(--blue)">1 620₴</td><td><button class="btn btn-ghost btn-sm" style="font-size:11px">✓</button></td></tr>
+        <tr><td><div style="font-weight:600">Шахи (онлайн)</div></td><td>800₴/міс</td><td><input type="number" value="10" style="width:56px;text-align:center;border:1.5px solid var(--border);border-radius:6px;padding:4px;font-size:13px;outline:none"></td><td><select style="font-size:12px;border:1.5px solid var(--border);border-radius:6px;padding:4px"><option>%</option><option>₴</option></select></td><td style="font-weight:700;color:var(--blue)">720₴</td><td><button class="btn btn-ghost btn-sm" style="font-size:11px">✓</button></td></tr>
+        <tr><td><div style="font-weight:600">Арт-студія</div></td><td>700₴/міс</td><td><input type="number" value="10" style="width:56px;text-align:center;border:1.5px solid var(--border);border-radius:6px;padding:4px;font-size:13px;outline:none"></td><td><select style="font-size:12px;border:1.5px solid var(--border);border-radius:6px;padding:4px"><option>%</option><option>₴</option></select></td><td style="font-weight:700;color:var(--blue)">630₴</td><td><button class="btn btn-ghost btn-sm" style="font-size:11px">✓</button></td></tr>
+        <tr><td><div style="font-weight:600">Cambridge Exam Prep</div><div style="font-size:11px;color:var(--amber)">старт 01.08.2025</div></td><td>2 500₴/міс</td><td><input type="number" value="10" style="width:56px;text-align:center;border:1.5px solid var(--border);border-radius:6px;padding:4px;font-size:13px;outline:none"></td><td><select style="font-size:12px;border:1.5px solid var(--border);border-radius:6px;padding:4px"><option>%</option><option>₴</option></select></td><td style="font-weight:700;color:var(--blue)">2 250₴</td><td><button class="btn btn-ghost btn-sm" style="font-size:11px">✓</button></td></tr>
+      </tbody>
+    </table>
+    <div style="display:flex;gap:10px;margin-top:14px;align-items:center">
+      <div style="background:var(--green-bg);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--green);flex:1">💰 Клієнт економить <strong>910₴/міс</strong> (10 920₴/рік) · Знижка активна з 08.01.2025</div>
+      <button class="btn btn-ghost btn-sm">📄 Журнал змін</button>
+      <button class="btn btn-danger btn-sm">Скасувати всі</button>
+    </div>
+  </div>
+
+</div><!-- /profile-student -->
+
+
+<!-- ══════════════════════════════════════
+     PARENT PROFILES — МАМА + ТАТО
+══════════════════════════════════════ -->
+<div class="profile-screen" id="profile-parent">
+
+  <!-- PARENT SUB-TABS -->
+  <div class="parent-sub-nav">
+    <button class="psub-btn active" onclick="switchParent('mom', this)">👩 Тетяна Коваленко (мама)</button>
+    <button class="psub-btn" onclick="switchParent('dad', this)">👨 Олег Коваленко (тато)</button>
+  </div>
+
+  <!-- ── МОМ ── -->
+  <div id="parent-mom-view">
+    <div class="profile-header">
+      <div class="avatar-lg" style="background:linear-gradient(135deg,var(--teal),#065F46)">ТК</div>
+      <div class="profile-meta">
+        <h1>Тетяна Коваленко</h1>
+        <div class="sub">
+          <span>✉️ tetyana.k@gmail.com</span>
+          <span>📱 +380 67 123 45 67</span>
+          <span>💬 @tetyana_k</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-green">● Активна</span>
+          <span class="badge badge-teal">Основний платник</span>
+          <span class="badge badge-blue">1 дитина</span>
+          <span style="font-size:12px;color:var(--muted)">Клієнт з 08.09.2024</span>
+        </div>
+      </div>
+      <div class="header-actions" style="display:flex">
+        <button class="btn btn-ghost btn-sm">✉️ Написати</button>
+        <button class="btn btn-ghost btn-sm">✏️ Редагувати</button>
+        <button class="btn btn-danger btn-sm">🚫 Заблокувати</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="icon">👧</div><div class="val">1</div><div class="lbl">Дитина на платформі</div><div class="sub-val">Марія · 3-А клас</div></div>
+      <div class="stat-card"><div class="icon">💳</div><div class="val green" style="font-size:22px">8 190₴</div><div class="lbl">Підписки / місяць</div><div class="sub-val">5 продуктів · знижка 10%</div></div>
+      <div class="stat-card"><div class="icon">📅</div><div class="val" style="font-size:22px">08.07</div><div class="lbl">Наступна оплата</div><div class="sub-val">Автоматично · Visa ••4521</div></div>
+      <div class="stat-card"><div class="icon">✅</div><div class="val green">49 140₴</div><div class="lbl">Оплачено всього</div><div class="sub-val">З вересня 2024</div></div>
+    </div>
+
+    <div class="grid-2 section-gap">
+      <div>
+        <div class="card">
+          <div class="card-title">👧 Дитина на платформі</div>
+          <div class="child-card">
+            <div class="child-avatar" style="background:linear-gradient(135deg,#1A2461,#4A5096)">МК</div>
+            <div class="child-info">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="child-name">Марія Коваленко</div>
+                <span class="badge badge-green" style="font-size:10px">● Активна</span>
+              </div>
+              <div class="child-meta">3-А клас · Кл.кер. Ірина Сидоренко · Ярина School</div>
+              <div class="child-stats">
+                <div class="child-stat"><strong>74%</strong>Прогрес</div>
+                <div class="child-stat"><strong>9.1</strong>Сер. бал</div>
+                <div class="child-stat"><strong>5</strong>Підписок</div>
+                <div class="child-stat"><strong>🔥12</strong>Стрік</div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="switchProfile('student', document.querySelectorAll('.profile-tab-btn')[0])">Профіль →</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">💳 Підписки та платежі</div>
+          <div class="payment-status">
+            <div class="plan-name">5 активних підписок · Знижка 10%</div>
+            <div class="plan-price">8 190₴ <span class="plan-cycle">/ міс</span></div>
+            <div style="font-size:12px;opacity:.75;margin-top:4px">9 100₴ − 910₴ знижка = 8 190₴</div>
+            <div class="plan-due">Наступна оплата: <strong>08 липня 2025</strong> · Visa ••4521</div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="card-title" style="margin-bottom:10px">Остання оплата</div>
+            <table>
+              <thead><tr><th>Дата</th><th>Опис</th><th>Сума</th><th>Статус</th></tr></thead>
+              <tbody>
+                <tr><td class="td-muted">08.06.25</td><td>5 підписок Марія</td><td style="font-weight:700">8 190₴</td><td><span class="badge badge-green" style="font-size:10px">✓</span></td></tr>
+                <tr><td class="td-muted">08.05.25</td><td>5 підписок Марія</td><td style="font-weight:700">8 190₴</td><td><span class="badge badge-green" style="font-size:10px">✓</span></td></tr>
+                <tr><td class="td-muted">08.04.25</td><td>4 підписки Марія</td><td style="font-weight:700">6 480₴</td><td><span class="badge badge-green" style="font-size:10px">✓</span></td></tr>
+                <tr><td class="td-muted">08.03.25</td><td>4 підписки Марія</td><td style="font-weight:700">6 480₴</td><td><span class="badge badge-amber" style="font-size:10px">⚠ Затримка</span></td></tr>
+              </tbody>
+            </table>
+            <button class="btn btn-ghost btn-sm" style="margin-top:10px">Вся історія →</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">👤 Особисті дані</div>
+          <div class="info-row"><span class="lbl">Повне ім'я</span><span class="val">Коваленко Тетяна Іванівна</span></div>
+          <div class="info-row"><span class="lbl">Email</span><span class="val">tetyana.k@gmail.com</span></div>
+          <div class="info-row"><span class="lbl">Телефон</span><span class="val">+380 67 123 45 67</span></div>
+          <div class="info-row"><span class="lbl">Telegram</span><span class="val link">@tetyana_k</span></div>
+          <div class="info-row"><span class="lbl">Місто</span><span class="val">Київ</span></div>
+          <div class="info-row"><span class="lbl">Роль</span><span class="val"><span class="badge badge-teal">Основний платник</span></span></div>
+          <div class="info-row"><span class="lbl">Спосіб оплати</span><span class="val">Visa ••4521 · активна</span></div>
+          <div class="info-row"><span class="lbl">Останній вхід</span><span class="val">Сьогодні, 08:44 · iPhone</span></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">🔔 Сповіщення</div>
+          <div class="notif-row"><div><div class="notif-label">Оцінки Марії</div><div class="notif-sub">Одразу · Email + Telegram</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          <div class="notif-row"><div><div class="notif-label">Нагадування про оплату</div><div class="notif-sub">За 3 дні до списання</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          <div class="notif-row"><div><div class="notif-label">Пропуски занять</div><div class="notif-sub">Миттєво</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          <div class="notif-row"><div><div class="notif-label">Повідомлення від вчителя</div><div class="notif-sub">Email</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          <div class="notif-row"><div><div class="notif-label">Новини школи та акції</div><div class="notif-sub">Не частіше 1 разу на тиждень</div></div><button class="toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">💬 Комунікація</div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--blue)"></div>
+            <div><div class="activity-text">Отримала повідомлення від Ірини С. — батьківські збори 25.06</div><div class="activity-time">14.06.2025</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--green)"></div>
+            <div><div class="activity-text">Марія отримала 10/10 за математику</div><div class="activity-time">14.06.2025</div></div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--amber)"></div>
+            <div><div class="activity-text">Запит на заморозку Шахів (серпень) — обробляється</div><div class="activity-time">10.06.2025</div></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%">✉️ Написати класному керівнику</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /mom -->
+
+  <!-- ── ТАТО ── -->
+  <div id="parent-dad-view" style="display:none">
+    <div class="profile-header">
+      <div class="avatar-lg" style="background:linear-gradient(135deg,var(--purple),#5B21B6)">ОК</div>
+      <div class="profile-meta">
+        <h1>Олег Коваленко</h1>
+        <div class="sub">
+          <span>✉️ oleg.k@gmail.com</span>
+          <span>📱 +380 50 987 65 43</span>
+          <span>💬 @oleg_koval</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-green">● Активний</span>
+          <span class="badge badge-purple">Спостерігач</span>
+          <span class="badge badge-blue">1 дитина</span>
+          <span style="font-size:12px;color:var(--muted)">Клієнт з 08.09.2024</span>
+        </div>
+      </div>
+      <div class="header-actions" style="display:flex">
+        <button class="btn btn-ghost btn-sm">✉️ Написати</button>
+        <button class="btn btn-ghost btn-sm">✏️ Редагувати</button>
+        <button class="btn btn-danger btn-sm">🚫 Заблокувати</button>
+      </div>
+    </div>
+
+    <div class="warning-box" style="margin-bottom:16px">
+      👨 <strong>Олег Коваленко — спостерігач.</strong> Має доступ до перегляду успішності та розкладу Марії, але фінансовими операціями керує основний платник: <a style="color:var(--amber);cursor:pointer;text-decoration:underline">Тетяна Коваленко (мама)</a>.
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">👧 Дитина</div>
+          <div class="child-card">
+            <div class="child-avatar" style="background:linear-gradient(135deg,#1A2461,#4A5096)">МК</div>
+            <div class="child-info">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="child-name">Марія Коваленко</div>
+                <span class="badge badge-green" style="font-size:10px">● Активна</span>
+              </div>
+              <div class="child-meta">3-А клас · Ярина School</div>
+              <div class="child-stats">
+                <div class="child-stat"><strong>74%</strong>Прогрес</div>
+                <div class="child-stat"><strong>9.1</strong>Бал</div>
+                <div class="child-stat"><strong>96%</strong>Відвід.</div>
+                <div class="child-stat"><strong>🔥12</strong>Стрік</div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm">Профіль →</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">💳 Підписки (тільки перегляд)</div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+            <span class="badge badge-green">● 5 активних підписок</span>
+            <span style="font-size:12px;color:var(--muted)">8 190₴/міс · Знижка 10%</span>
+          </div>
+          <div style="padding:10px 0;font-size:13px;color:var(--muted)">Оплата: Тетяна Коваленко · Visa ••4521</div>
+          <div class="danger-box" style="margin-top:4px">🔒 Управління підписками доступне лише основному платнику (мама)</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">👤 Особисті дані</div>
+          <div class="info-row"><span class="lbl">Повне ім'я</span><span class="val">Коваленко Олег Васильович</span></div>
+          <div class="info-row"><span class="lbl">Email</span><span class="val">oleg.k@gmail.com</span></div>
+          <div class="info-row"><span class="lbl">Телефон</span><span class="val">+380 50 987 65 43</span></div>
+          <div class="info-row"><span class="lbl">Telegram</span><span class="val link">@oleg_koval</span></div>
+          <div class="info-row"><span class="lbl">Роль</span><span class="val"><span class="badge badge-purple">Спостерігач</span></span></div>
+          <div class="info-row"><span class="lbl">Останній вхід</span><span class="val">Сьогодні, 07:20 · Android</span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">🔔 Сповіщення</div>
+          <div class="notif-row"><div><div class="notif-label">Оцінки Марії</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          <div class="notif-row"><div><div class="notif-label">Пропуски занять</div></div><button class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+          <div class="notif-row"><div><div class="notif-label">Повідомлення від вчителя</div></div><button class="toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /dad -->
+
+</div><!-- /profile-parent -->
+
+
+<!-- ══════════════════════════════════════
+     STAFF PROFILE — ІРИНА СИДОРЕНКО
+     Класний керівник 3-А, 7 предметів
+══════════════════════════════════════ -->
+<div class="profile-screen" id="profile-staff">
+
+  <div class="profile-header">
+    <div class="avatar-lg" style="background:linear-gradient(135deg,var(--teal),#065F46)">ІС</div>
+    <div class="profile-meta">
+      <h1>Ірина Сидоренко</h1>
+      <div class="sub">
+        <span>✉️ i.sydorenko@yaryna.school</span>
+        <span>📱 +380 93 456 78 90</span>
+        <span>💬 @iryna_teach</span>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-blue">🏫 Класний керівник 3-А</span>
+        <span class="badge badge-green">● Активний</span>
+        <span style="font-size:12px;color:var(--muted)">В команді з 01.09.2022</span>
+        <span class="stars">★★★★★</span><span style="font-size:12px;color:var(--muted)">4.8 (94 відгуки)</span>
+      </div>
+    </div>
+    <div class="header-actions" style="display:flex">
+      <button class="btn btn-ghost btn-sm">✉️ Написати</button>
+      <button class="btn btn-ghost btn-sm">✏️ Редагувати</button>
+      <button class="btn btn-outline btn-sm">⏸ На паузу</button>
+      <button class="btn btn-danger btn-sm">🗑 Звільнити</button>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="stat-card"><div class="icon">👥</div><div class="val">22</div><div class="lbl">Учнів у класі 3-А</div><div class="sub-val">+ 18 в інших класах</div></div>
+    <div class="stat-card"><div class="icon">📚</div><div class="val">7</div><div class="lbl">Предметів викладає</div><div class="sub-val">Мат, Англ, Укр, Читання +3</div></div>
+    <div class="stat-card"><div class="icon">✍️</div><div class="val green">98%</div><div class="lbl">Перевірка вчасно</div><div class="sub-val">Середній час: 3.5 год</div></div>
+    <div class="stat-card"><div class="icon">⭐</div><div class="val orange">4.8</div><div class="lbl">Рейтинг</div><div class="sub-val">94 оцінки учнів</div></div>
+  </div>
+
+  <div class="grid-2 section-gap">
+    <div>
+      <div class="card">
+        <div class="card-title">👤 Особисті дані</div>
+        <div class="info-row"><span class="lbl">Повне ім'я</span><span class="val">Сидоренко Ірина Миколаївна</span></div>
+        <div class="info-row"><span class="lbl">Посада</span><span class="val">Класний керівник 3-А · Старший викладач</span></div>
+        <div class="info-row"><span class="lbl">Спеціалізація</span><div style="flex:1;display:flex;gap:4px;flex-wrap:wrap"><span class="tag">Математика</span><span class="tag">Англійська</span><span class="tag">НУШ 1–4</span></div></div>
+        <div class="info-row"><span class="lbl">Предмети</span><div style="flex:1;display:flex;gap:4px;flex-wrap:wrap"><span class="tag">Математика</span><span class="tag">Англійська</span><span class="tag">Читання</span><span class="tag">Укр.мова</span><span class="tag">Я досліджую</span><span class="tag">Навч.грамота</span><span class="tag">Інформатика</span></div></div>
+        <div class="info-row"><span class="lbl">Освіта</span><span class="val">КПУ, початкова освіта (2012) · CELTA Junior (2019)</span></div>
+        <div class="info-row"><span class="lbl">Досвід</span><span class="val">12 років, 4 — онлайн</span></div>
+        <div class="info-row"><span class="lbl">Клас під керівництвом</span><span class="val link">3-А клас (22 учні)</span></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">📚 Мій клас — 3-А <span class="count">22</span></div>
+        <table>
+          <thead><tr><th>Учень</th><th>Сер. бал</th><th>Підписок</th><th>Відвід.</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="td-name">Марія Коваленко</div><div class="td-muted">5 підписок · активна</div></td>
+              <td><span class="grade grade-high">9.1</span></td>
+              <td>5</td>
+              <td style="color:var(--green);font-weight:600">96%</td>
+              <td><button class="btn btn-ghost btn-sm" style="font-size:11px;padding:4px 10px">→</button></td>
+            </tr>
+            <tr>
+              <td><div class="td-name">Тарас Бондаренко</div><div class="td-muted">3 підписки · активний</div></td>
+              <td><span class="grade grade-high">8.8</span></td>
+              <td>3</td>
+              <td style="color:var(--green);font-weight:600">100%</td>
+              <td><button class="btn btn-ghost btn-sm" style="font-size:11px;padding:4px 10px">→</button></td>
+            </tr>
+            <tr>
+              <td><div class="td-name">Олена Савченко</div><div class="td-muted">4 підписки · активна</div></td>
+              <td><span class="grade grade-mid">7.9</span></td>
+              <td>4</td>
+              <td style="color:var(--amber);font-weight:600">88%</td>
+              <td><button class="btn btn-ghost btn-sm" style="font-size:11px;padding:4px 10px">→</button></td>
+            </tr>
+            <tr>
+              <td><div class="td-name" style="color:var(--muted)">+ 19 учнів...</div></td>
+              <td></td><td></td><td></td>
+              <td><button class="btn btn-ghost btn-sm" style="font-size:11px;padding:4px 10px">Всі →</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">💰 Фінанси</div>
+        <div class="info-row"><span class="lbl">Ставка</span><span class="val">400₴ / урок (основні предмети)</span></div>
+        <div class="info-row"><span class="lbl">Класне керівництво</span><span class="val">+3 000₴ / місяць</span></div>
+        <div class="info-row"><span class="lbl">Поточний місяць</span><span class="val" style="color:var(--green);font-weight:700">21 600₴ (54 уроки) + 3 000₴ кл.кер.</span></div>
+        <div class="info-row"><span class="lbl">Перевірка завдань</span><span class="val">50₴ / завдання · 62 шт = 3 100₴</span></div>
+        <div class="info-row"><span class="lbl">Разом червень</span><span class="val" style="font-size:16px;font-weight:800;color:var(--blue)">27 700₴</span></div>
+        <div class="info-row"><span class="lbl">Виплата</span><span class="val"><span class="badge badge-amber">Очікується 01.07</span></span></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px">📄 Фінансова історія</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">📅 Розклад на тиждень</div>
+        <div class="schedule-grid">
+          <div></div>
+          <div class="sched-header">Пн</div><div class="sched-header">Вт</div>
+          <div class="sched-header">Ср</div><div class="sched-header">Чт</div><div class="sched-header">Пт</div>
+          <div class="sched-time">09:00</div>
+          <div class="sched-cell lesson">Мат 3-А</div><div class="sched-cell lesson">Англ 3-А</div>
+          <div class="sched-cell lesson">Мат 3-А</div><div class="sched-cell lesson">Читання 3-А</div><div class="sched-cell lesson">Укр.мова 3-А</div>
+          <div class="sched-time">10:30</div>
+          <div class="sched-cell lesson">Мат 4-Б</div><div class="sched-cell lesson">Укр 3-А</div>
+          <div class="sched-cell lesson">Я дослідж. 3-А</div><div class="sched-cell lesson">Інформ. 3-А</div><div class="sched-cell lesson">Навч.гр. 3-А</div>
+          <div class="sched-time">12:00</div>
+          <div class="sched-cell lesson">Англ 4-Б</div><div class="sched-cell empty">Перевірка</div>
+          <div class="sched-cell lesson">Читання 4-Б</div><div class="sched-cell empty">Перевірка</div><div class="sched-cell empty">Перевірка</div>
+          <div class="sched-time">14:00</div>
+          <div class="sched-cell empty"></div><div class="sched-cell empty"></div>
+          <div class="sched-cell lesson">Батьк. збори</div><div class="sched-cell empty"></div><div class="sched-cell empty"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;background:var(--blue-light);border-radius:2px"></div>Урок</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;background:var(--gray);border-radius:2px"></div>Перевірка / вільно</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">✍️ Завдання на перевірці <span class="count">7</span></div>
+        <table>
+          <thead><tr><th>Учень</th><th>Предмет</th><th>Здано</th></tr></thead>
+          <tbody>
+            <tr><td class="td-name">Марія Коваленко</td><td><span class="badge badge-purple" style="font-size:10px">🌐 Англ.</span></td><td class="td-muted">Вчора</td></tr>
+            <tr><td class="td-name">Тарас Бондаренко</td><td><span class="badge badge-blue" style="font-size:10px">📐 Мат.</span></td><td class="td-muted">Вчора</td></tr>
+            <tr><td class="td-name">Олена Савченко</td><td><span class="badge badge-green" style="font-size:10px">📝 Укр.</span></td><td class="td-muted">13.06</td></tr>
+            <tr><td class="td-name">Василь Іщенко</td><td><span class="badge badge-gray" style="font-size:10px">📖 Читання</span></td><td class="td-muted">12.06</td></tr>
+          </tbody>
+        </table>
+        <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%">Відкрити журнал перевірки →</button>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">⚙️ Доступ та права</div>
+        <div class="info-row"><span class="lbl">Роль</span><span class="val"><span class="badge badge-blue">Класний керівник</span></span></div>
+        <div class="info-row"><span class="lbl">Може</span><div style="flex:1;display:flex;gap:4px;flex-wrap:wrap"><span class="tag">Перевіряти завдання</span><span class="tag">Виставляти оцінки</span><span class="tag">Писати батькам</span><span class="tag">Нотатки учнів</span></div></div>
+        <div class="info-row"><span class="lbl">Не може</span><div style="flex:1;display:flex;gap:4px;flex-wrap:wrap"><span class="tag" style="color:var(--red)">Блокувати учнів</span><span class="tag" style="color:var(--red)">Переглядати ціни</span><span class="tag" style="color:var(--red)">Управляти знижками</span></div></div>
+        <div class="info-row"><span class="lbl">Останній вхід</span><span class="val">Сьогодні, 08:15 · macOS</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-ghost btn-sm">🔑 Скинути пароль</button>
+          <button class="btn btn-outline btn-sm">🛡 Змінити роль</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /profile-staff -->
+
+</div><!-- /page-wrap -->
+
+<script>
+const ROLE_DESCS = {
+  'admin':      'Повний доступ · фінанси, знижки, безпека',
+  'teacher':    'Кл.кер. Ірина · оцінки, нотатки · без фінансів',
+  'parent-mom': 'Тетяна · основний платник · оплата та прогрес дитини',
+  'parent-dad': 'Олег · спостерігач · тільки перегляд'
+};
+
+function setRole(role, btn) {
+  document.body.className = 'view-' + role;
+  document.querySelectorAll('.rs-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const el = document.querySelector('.rs-chip[data-role="' + role + '"]');
+    if (el) el.classList.add('active');
+  }
+  document.getElementById('role-desc').textContent = ROLE_DESCS[role] || '';
+}
+
+function switchProfile(id, btn) {
+  document.querySelectorAll('.profile-screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('profile-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function switchParent(id, btn) {
+  document.getElementById('parent-mom-view').style.display = id === 'mom' ? 'block' : 'none';
+  document.getElementById('parent-dad-view').style.display = id === 'dad' ? 'block' : 'none';
+  document.querySelectorAll('.psub-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// fix: hidden by default for "no-mom" / "no-dad"
+// no-mom = visible for dad, hidden for mom
+document.body.classList.add('view-admin');
+</script>
+</body>
+</html>

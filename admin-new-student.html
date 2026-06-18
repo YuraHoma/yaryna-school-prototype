@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новий учень — Адмін · Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ECEDF8;
+  --orange: #F16B11;
+  --blue: #1A2461; --blue-mid: #4A5096; --blue-light: #EEF2FF;
+  --white: #FFFFFF; --gray: #F4F5FA; --border: #E5E7F0;
+  --text: #1A1A2E; --muted: #7B7D9A;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --red: #DC2626; --red-bg: #FEE2E2;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --purple: #7C3AED; --purple-bg: #F5F3FF;
+  --teal: #0D9488; --teal-bg: #F0FDFA;
+  --pink: #EC4899;
+  --shadow: 0 2px 16px rgba(26,36,97,.08);
+  --radius: 14px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 64px; background: #C8CBE9; display: flex; flex-direction: column; align-items: center; padding: 16px 0; gap: 6px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; }
+.sidebar .logo { width: 36px; height: 36px; background: var(--blue); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 16px; margin-bottom: 10px; }
+.nav-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: background .15s; color: var(--blue-mid); }
+.nav-icon:hover { background: rgba(26,36,97,.1); }
+.nav-icon.active { background: var(--blue); color: #fff; }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.av-sm { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ── TOPBAR ── */
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; padding: 0 28px; gap: 8px; position: sticky; top: 0; z-index: 10; }
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.breadcrumb a { cursor: pointer; color: var(--muted); }
+.breadcrumb a:hover { color: var(--blue); }
+.breadcrumb .sep { color: var(--border); }
+.breadcrumb .cur { color: var(--text); font-weight: 600; }
+
+/* ── PAGE ── */
+.page { padding: 28px 0; flex: 1; display: flex; flex-direction: column; align-items: center; }
+
+/* ── STEPPER ── */
+.stepper-wrap { width: 100%; max-width: 720px; padding: 0 28px; margin-bottom: 28px; }
+.stepper { display: flex; align-items: center; gap: 0; }
+.step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; cursor: pointer; }
+.step:not(:last-child)::after {
+  content: ''; position: absolute; top: 17px; left: calc(50% + 20px);
+  right: calc(-50% + 20px); height: 2px; background: var(--border);
+  z-index: 0;
+}
+.step.done:not(:last-child)::after { background: var(--blue); }
+.step-circle {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border);
+  background: var(--white); display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--muted); position: relative; z-index: 1;
+  transition: all .2s;
+}
+.step.active .step-circle { border-color: var(--blue); background: var(--blue); color: #fff; }
+.step.done .step-circle { border-color: var(--blue); background: var(--blue); color: #fff; }
+.step-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 6px; text-align: center; }
+.step.active .step-label { color: var(--blue); }
+.step.done .step-label { color: var(--blue); }
+
+/* ── FORM CARD ── */
+.form-card {
+  width: 100%; max-width: 720px; padding: 0 28px;
+  display: none; flex-direction: column; gap: 0;
+}
+.form-card.active { display: flex; }
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-header { padding: 22px 24px 0; }
+.card-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.card-sub { font-size: 13px; color: var(--muted); }
+.card-body { padding: 20px 24px 24px; }
+
+/* ── FORM ── */
+.form-section { margin-bottom: 24px; }
+.form-section:last-child { margin-bottom: 0; }
+.form-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.form-row { display: grid; gap: 12px; margin-bottom: 12px; }
+.form-row:last-child { margin-bottom: 0; }
+.form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.cols-13 { grid-template-columns: 1fr 2fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text); }
+.form-label .req { color: var(--red); margin-left: 2px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 13px; outline: none; font-family: inherit;
+  color: var(--text); background: #fff; transition: border .15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); }
+.form-input.readonly { background: var(--gray); color: var(--muted); }
+.form-hint { font-size: 11px; color: var(--muted); }
+.form-error { font-size: 11px; color: var(--red); display: none; }
+.has-error .form-input, .has-error .form-select { border-color: var(--red); }
+.has-error .form-error { display: block; }
+
+/* ── PARENT BLOCK ── */
+.parent-block { border: 1.5px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; transition: border .15s; }
+.parent-block:hover { border-color: var(--blue-mid); }
+.parent-block-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.p-av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+.parent-label { font-size: 14px; font-weight: 700; }
+.parent-sub { font-size: 11px; color: var(--muted); }
+
+/* ── TOGGLE ── */
+.toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track { position: absolute; inset: 0; border-radius: 11px; background: var(--border); cursor: pointer; transition: .2s; }
+.toggle input:checked + .toggle-track { background: var(--blue); }
+.toggle-track::after { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s; }
+.toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+
+/* ── ROLE CHIPS ── */
+.role-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+.role-chip { padding: 5px 12px; border: 1.5px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); transition: all .15s; }
+.role-chip.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+/* ── PRODUCT CARDS ── */
+.prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prod-card { border: 2px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all .15s; position: relative; }
+.prod-card:hover { border-color: var(--blue-mid); }
+.prod-card.selected { border-color: var(--blue); background: var(--blue-light); }
+.prod-check { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; transition: all .15s; }
+.prod-card.selected .prod-check { background: var(--blue); }
+.pc-icon { font-size: 20px; margin-bottom: 6px; }
+.pc-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.pc-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.pc-price { font-size: 16px; font-weight: 800; color: var(--orange); }
+.pc-disc { font-size: 11px; color: var(--green); font-weight: 600; }
+
+/* ── SUMMARY (step 4) ── */
+.summary-section { margin-bottom: 20px; }
+.summary-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.summary-row:last-child { border-bottom: none; }
+.summary-row .lbl { color: var(--muted); }
+.summary-row .val { font-weight: 600; }
+.summary-total { background: linear-gradient(135deg,#1A2461,#3547A0); border-radius: 10px; padding: 16px 18px; color: #fff; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.summary-total .tl { font-size: 13px; opacity: .7; }
+.summary-total .tv { font-size: 22px; font-weight: 800; }
+
+/* ── NAV BUTTONS ── */
+.form-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: #D95F0F; }
+.btn-ghost { background: var(--gray); color: var(--text); }
+.btn-ghost:hover { background: var(--border); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { background: var(--blue-mid); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { opacity: .9; }
+.step-hint { font-size: 12px; color: var(--muted); }
+
+/* ── SUCCESS SCREEN ── */
+.success-screen { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 60px 28px; text-align: center; }
+.success-screen.active { display: flex; }
+.success-icon { font-size: 64px; margin-bottom: 20px; animation: popIn .4s ease; }
+@keyframes popIn { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.success-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: var(--muted); max-width: 380px; line-height: 1.6; }
+.success-actions { display: flex; gap: 10px; margin-top: 24px; }
+.profile-preview { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 24px; display: flex; gap: 14px; align-items: center; margin: 20px 0; width: 100%; max-width: 400px; }
+.av-lg { width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0; }
+.profile-preview .pv-name { font-size: 16px; font-weight: 700; }
+.profile-preview .pv-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* ── AVATAR UPLOAD ── */
+.avatar-upload { display: flex; gap: 14px; align-items: center; padding: 14px; background: var(--gray); border-radius: 10px; }
+.av-placeholder { width: 56px; height: 56px; border-radius: 50%; background: var(--border); border: 2px dashed var(--blue-mid); display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
+.av-upload-info .tt { font-size: 13px; font-weight: 600; }
+.av-upload-info .ts { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* ── BADGE ── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.bg-green { background: var(--green-bg); color: var(--green); }
+.bg-blue  { background: var(--blue-light); color: var(--blue); }
+.bg-amber { background: var(--amber-bg); color: var(--amber); }
+
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">Я</div>
+  <div class="nav-icon">⊞</div>
+  <div class="nav-icon active">👥</div>
+  <div class="nav-icon">📚</div>
+  <div class="nav-icon">✍️</div>
+  <div class="nav-icon">💳</div>
+  <div class="nav-icon">🛒</div>
+  <div class="sidebar-bottom">
+    <div class="nav-icon">⚙️</div>
+    <div class="av-sm">АД</div>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <a onclick="window.history.back()">Користувачі</a>
+      <span class="sep">/</span>
+      <span class="cur">Новий учень</span>
+    </div>
+  </div>
+
+  <!-- PAGE -->
+  <div class="page" id="mainPage">
+
+    <!-- STEPPER -->
+    <div class="stepper-wrap">
+      <div class="stepper">
+        <div class="step active" id="step-ind-1" onclick="goStep(1)">
+          <div class="step-circle" id="step-circle-1">1</div>
+          <div class="step-label">Особисті<br>дані</div>
+        </div>
+        <div class="step" id="step-ind-2" onclick="goStep(2)">
+          <div class="step-circle" id="step-circle-2">2</div>
+          <div class="step-label">Батьки</div>
+        </div>
+        <div class="step" id="step-ind-3" onclick="goStep(3)">
+          <div class="step-circle" id="step-circle-3">3</div>
+          <div class="step-label">Підписки</div>
+        </div>
+        <div class="step" id="step-ind-4" onclick="goStep(4)">
+          <div class="step-circle" id="step-circle-4">4</div>
+          <div class="step-label">Підтвердження</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 1 — ОСОБИСТІ ДАНІ ═══ -->
+    <div class="form-card active" id="card-1">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👤 Особисті дані учня</div>
+          <div class="card-sub">Крок 1 з 4 · Основна інформація</div>
+        </div>
+        <div class="card-body">
+
+          <div class="form-section">
+            <div class="form-section-title">Фото профілю</div>
+            <div class="avatar-upload">
+              <div class="av-placeholder">📷</div>
+              <div class="av-upload-info">
+                <div class="tt">Завантажити фото</div>
+                <div class="ts">JPG або PNG · Максимум 2MB · Рекомендовано 200×200px</div>
+                <button class="btn btn-ghost" style="margin-top:8px;padding:6px 12px;font-size:12px">Вибрати файл</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">ПІБ учня</div>
+            <div class="form-row cols-3">
+              <div class="form-group has-error" id="fg-lastname">
+                <label class="form-label">Прізвище <span class="req">*</span></label>
+                <input class="form-input" type="text" id="f-lastname" placeholder="Коваленко" oninput="clearError('fg-lastname')">
+                <span class="form-error">Обов'язкове поле</span>
+              </div>
+              <div class="form-group has-error" id="fg-firstname">
+                <label class="form-label">Ім'я <span class="req">*</span></label>
+                <input class="form-input" type="text" id="f-firstname" placeholder="Марія" oninput="clearError('fg-firstname');updatePreview()">
+                <span class="form-error">Обов'язкове поле</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">По батькові</label>
+                <input class="form-input" type="text" placeholder="Олегівна">
+              </div>
+            </div>
+            <div class="form-row cols-2">
+              <div class="form-group">
+                <label class="form-label">Дата народження <span class="req">*</span></label>
+                <input class="form-input" type="date" id="f-bday">
+                <span class="form-hint" id="age-hint"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Стать</label>
+                <select class="form-select">
+                  <option value="">Оберіть...</option>
+                  <option>Дівчинка</option>
+                  <option>Хлопчик</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Розміщення та реєстрація</div>
+            <div class="form-row cols-2">
+              <div class="form-group">
+                <label class="form-label">Місто</label>
+                <input class="form-input" type="text" placeholder="Київ">
+              </div>
+              <div class="form-group">
+                <label class="form-label">ID учня</label>
+                <input class="form-input readonly" type="text" value="STU-2025-0412" readonly>
+                <span class="form-hint">Генерується автоматично</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Примітка для адміністраторів</label>
+                <textarea class="form-input" rows="2" placeholder="Будь-яка додаткова інформація про учня..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section" style="margin-bottom:0">
+            <div class="form-section-title">Клас та навчання</div>
+            <div class="form-row cols-2">
+              <div class="form-group">
+                <label class="form-label">Клас <span class="req">*</span></label>
+                <select class="form-select" id="f-class" onchange="updatePreview()">
+                  <option value="">Оберіть клас...</option>
+                  <option>1-А</option><option>1-Б</option>
+                  <option>2-А</option><option>2-Б</option>
+                  <option>3-А</option><option>3-Б</option>
+                  <option>4-А</option><option>4-Б</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Класний керівник</label>
+                <select class="form-select">
+                  <option value="">Оберіть...</option>
+                  <option>Ірина Сидоренко</option>
+                  <option>Олена Бойко</option>
+                  <option>Марина Сич</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row cols-2">
+              <div class="form-group">
+                <label class="form-label">Навчальна програма</label>
+                <select class="form-select">
+                  <option selected>НУШ (Нова укр. школа)</option>
+                  <option>Класична програма</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Дата зарахування</label>
+                <input class="form-input" type="date" value="2025-09-01">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="form-nav">
+        <span class="step-hint">Крок 1 з 4</span>
+        <button class="btn btn-primary" onclick="validateStep1()">Далі → Батьки</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 2 — БАТЬКИ ═══ -->
+    <div class="form-card" id="card-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👨‍👩‍👧 Батьки та контакти</div>
+          <div class="card-sub">Крок 2 з 4 · Можна додати двох батьків</div>
+        </div>
+        <div class="card-body">
+
+          <!-- Мама -->
+          <div class="parent-block">
+            <div class="parent-block-head">
+              <div class="p-av" style="background:var(--teal)">М</div>
+              <div>
+                <div class="parent-label">Мама</div>
+                <div class="parent-sub">Основний батьківський акаунт</div>
+              </div>
+              <label class="toggle" style="margin-left:auto" title="Увімкнути акаунт мами">
+                <input type="checkbox" checked onchange="toggleParent('mom',this.checked)">
+                <div class="toggle-track"></div>
+              </label>
+            </div>
+            <div id="mom-fields">
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label class="form-label">Прізвище <span class="req">*</span></label>
+                  <input class="form-input" type="text" placeholder="Коваленко">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ім'я <span class="req">*</span></label>
+                  <input class="form-input" type="text" placeholder="Тетяна">
+                </div>
+              </div>
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label class="form-label">Телефон <span class="req">*</span></label>
+                  <input class="form-input" type="tel" placeholder="+380 67 xxx xx xx">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Telegram</label>
+                  <input class="form-input" type="text" placeholder="@username">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Email для входу <span class="req">*</span></label>
+                  <input class="form-input" type="email" placeholder="mama@gmail.com">
+                  <span class="form-hint">Посилання для реєстрації буде надіслано на цей email</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Роль у системі</label>
+                <div class="role-toggle" style="margin-top:6px">
+                  <span class="role-chip active" onclick="pickRole(this)">💳 Платник</span>
+                  <span class="role-chip" onclick="pickRole(this)">👁 Спостерігач</span>
+                </div>
+                <span class="form-hint" style="margin-top:6px">Платник може оплачувати підписки та керувати акаунтом</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Тато -->
+          <div class="parent-block">
+            <div class="parent-block-head">
+              <div class="p-av" style="background:var(--purple)">Т</div>
+              <div>
+                <div class="parent-label">Тато</div>
+                <div class="parent-sub">Додатковий батьківський акаунт</div>
+              </div>
+              <label class="toggle" style="margin-left:auto" title="Додати тата">
+                <input type="checkbox" id="dad-toggle" onchange="toggleParent('dad',this.checked)">
+                <div class="toggle-track"></div>
+              </label>
+            </div>
+            <div id="dad-fields" style="display:none">
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label class="form-label">Прізвище <span class="req">*</span></label>
+                  <input class="form-input" type="text" placeholder="Коваленко">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ім'я <span class="req">*</span></label>
+                  <input class="form-input" type="text" placeholder="Олег">
+                </div>
+              </div>
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label class="form-label">Телефон</label>
+                  <input class="form-input" type="tel" placeholder="+380 50 xxx xx xx">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Telegram</label>
+                  <input class="form-input" type="text" placeholder="@username">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Email для входу</label>
+                  <input class="form-input" type="email" placeholder="tato@gmail.com">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Роль у системі</label>
+                <div class="role-toggle" style="margin-top:6px">
+                  <span class="role-chip" onclick="pickRole(this)">💳 Платник</span>
+                  <span class="role-chip active" onclick="pickRole(this)">👁 Спостерігач</span>
+                </div>
+              </div>
+            </div>
+            <div id="dad-placeholder" style="font-size:13px;color:var(--muted)">Увімкніть перемикач, щоб додати батька</div>
+          </div>
+
+          <button class="btn btn-ghost" style="width:100%;font-size:13px">+ Додати опікуна або іншого представника</button>
+
+        </div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="goStep(1)">← Назад</button>
+        <span class="step-hint">Крок 2 з 4</span>
+        <button class="btn btn-primary" onclick="goStep(3)">Далі → Підписки</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 3 — ПІДПИСКИ ═══ -->
+    <div class="form-card" id="card-3">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📦 Підписки</div>
+          <div class="card-sub">Крок 3 з 4 · Оберіть продукти для учня</div>
+        </div>
+        <div class="card-body">
+
+          <div class="form-section">
+            <div class="form-section-title">
+              Оберіть продукти
+              <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;text-transform:none">Можна обрати кілька</span>
+            </div>
+            <div class="prod-grid">
+              <div class="prod-card selected" onclick="toggleProd(this)" data-price="4500">
+                <div class="prod-check">✓</div>
+                <div class="pc-icon">🏫</div>
+                <div class="pc-name">Ярина School 1–4</div>
+                <div class="pc-meta">Ірина Сидоренко · 7 предметів · онлайн</div>
+                <div class="pc-price">4 500₴/міс</div>
+              </div>
+              <div class="prod-card" onclick="toggleProd(this)" data-price="1800">
+                <div class="prod-check">✓</div>
+                <div class="pc-icon">🌐</div>
+                <div class="pc-name">Англійська з носієм</div>
+                <div class="pc-meta">Native Speaker · 8 занять/міс</div>
+                <div class="pc-price">1 800₴/міс</div>
+              </div>
+              <div class="prod-card" onclick="toggleProd(this)" data-price="800">
+                <div class="prod-check">✓</div>
+                <div class="pc-icon">♟</div>
+                <div class="pc-name">Шахи (онлайн)</div>
+                <div class="pc-meta">Сергій Гонта · 8 занять/міс</div>
+                <div class="pc-price">800₴/міс</div>
+              </div>
+              <div class="prod-card" onclick="toggleProd(this)" data-price="1200">
+                <div class="prod-check">✓</div>
+                <div class="pc-icon">🎨</div>
+                <div class="pc-name">Арт-студія</div>
+                <div class="pc-meta">Марина Сич · 6 занять/міс</div>
+                <div class="pc-price">1 200₴/міс</div>
+              </div>
+              <div class="prod-card" onclick="toggleProd(this)" data-price="2500">
+                <div class="prod-check">✓</div>
+                <div class="pc-icon">📚</div>
+                <div class="pc-name">Cambridge Exam Prep</div>
+                <div class="pc-meta">Олена Петренко · 12 занять/міс</div>
+                <div class="pc-price">2 500₴/міс</div>
+              </div>
+              <div class="prod-card" onclick="toggleProd(this)" data-price="900">
+                <div class="prod-check">✓</div>
+                <div class="pc-icon">⚡</div>
+                <div class="pc-name">Швидкочитання</div>
+                <div class="pc-meta">Ольга Мельник · 4 заняття/міс</div>
+                <div class="pc-price">900₴/міс</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section" style="margin-bottom:0">
+            <div class="form-section-title">Налаштування оплати</div>
+            <div class="form-row cols-2">
+              <div class="form-group">
+                <label class="form-label">Знижка для клієнта</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input class="form-input" type="number" id="global-disc" value="0" min="0" max="100" oninput="calcSubTotal()" style="flex:1">
+                  <span style="font-size:13px;font-weight:600;color:var(--muted)">%</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Підсумок / місяць</label>
+                <input class="form-input readonly" id="sub-total-display" type="text" value="4 500₴" readonly>
+              </div>
+            </div>
+            <div class="form-row cols-2">
+              <div class="form-group">
+                <label class="form-label">Дата першої оплати</label>
+                <input class="form-input" type="date" value="2025-09-01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Метод оплати</label>
+                <select class="form-select">
+                  <option>Надіслати запит батькам</option>
+                  <option>Картка вже збережена</option>
+                  <option>Рахунок-фактура</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="goStep(2)">← Назад</button>
+        <span class="step-hint" id="subs-hint">Обрано: 1 продукт · 4 500₴/міс</span>
+        <button class="btn btn-primary" onclick="goStep(4)">Далі → Підтвердження</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 4 — ПІДТВЕРДЖЕННЯ ═══ -->
+    <div class="form-card" id="card-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✅ Перевірка та збереження</div>
+          <div class="card-sub">Крок 4 з 4 · Переконайтесь що все вірно</div>
+        </div>
+        <div class="card-body">
+
+          <!-- Учень summary -->
+          <div class="summary-section">
+            <div class="summary-title">👤 Учень</div>
+            <div style="background:var(--gray);border-radius:10px;padding:14px 16px;display:flex;gap:14px;align-items:center;margin-bottom:8px">
+              <div class="av-lg" id="preview-avatar">?</div>
+              <div>
+                <div style="font-size:16px;font-weight:700" id="preview-name">—</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px" id="preview-meta">—</div>
+                <span class="badge bg-blue" style="margin-top:6px;font-size:10px" id="preview-class">Клас не вказано</span>
+              </div>
+              <button class="btn btn-ghost" style="margin-left:auto;font-size:12px;padding:6px 10px" onclick="goStep(1)">✏️ Змінити</button>
+            </div>
+          </div>
+
+          <!-- Батьки summary -->
+          <div class="summary-section">
+            <div class="summary-title">👨‍👩‍👧 Батьки</div>
+            <div class="summary-row">
+              <span class="lbl">Мама</span>
+              <span class="val">Тетяна · +380 67 *** ** ** · 💳 Платник</span>
+            </div>
+            <div class="summary-row">
+              <span class="lbl">Тато</span>
+              <span class="val" style="color:var(--muted)">Не додано</span>
+            </div>
+            <div style="text-align:right;margin-top:6px">
+              <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px" onclick="goStep(2)">✏️ Змінити</button>
+            </div>
+          </div>
+
+          <!-- Підписки summary -->
+          <div class="summary-section">
+            <div class="summary-title">📦 Підписки</div>
+            <div class="summary-row">
+              <span class="lbl">🏫 Ярина School 1–4</span>
+              <span class="val">4 500₴/міс</span>
+            </div>
+            <div style="text-align:right;margin-top:6px">
+              <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px" onclick="goStep(3)">✏️ Змінити</button>
+            </div>
+            <div class="summary-total">
+              <div>
+                <div class="tl">Перша оплата 01.09.2025</div>
+                <div class="tv">4 500₴/міс</div>
+              </div>
+              <div style="font-size:13px;opacity:.7">Visa ••4521 (мама)</div>
+            </div>
+          </div>
+
+          <!-- Сповіщення -->
+          <div style="background:var(--blue-light);border-radius:10px;padding:14px 16px;margin-top:4px">
+            <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px">📧 Після збереження буде надіслано:</div>
+            <div style="font-size:12px;color:var(--blue);line-height:1.8">
+              ✓ Лист для активації акаунту мамі (tetyana@gmail.com)<br>
+              ✓ Посилання для підтвердження оплати<br>
+              ✓ Привітальне повідомлення в Telegram
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="goStep(3)">← Назад</button>
+        <span class="step-hint">Все готово до збереження</span>
+        <button class="btn btn-success" onclick="submitForm()">🎉 Створити учня</button>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+  <!-- SUCCESS SCREEN -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Учня успішно створено!</div>
+    <div class="success-sub">Профіль збережено. Мамі надіслано запрошення для активації акаунту та підтвердження оплати.</div>
+    <div class="profile-preview">
+      <div class="av-lg">МК</div>
+      <div>
+        <div class="pv-name">Марія Коваленко</div>
+        <div class="pv-meta">3-А клас · Ярина School 1–4 · STU-2025-0412</div>
+        <span class="badge bg-amber" style="margin-top:6px;font-size:10px">⏳ Очікує активації</span>
+      </div>
+    </div>
+    <div class="success-actions">
+      <a href="admin-student-profile.html" class="btn btn-blue">👤 Відкрити профіль</a>
+      <button class="btn btn-ghost" onclick="resetForm()">+ Додати ще одного учня</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+let currentStep = 1;
+
+function goStep(n) {
+  // hide all cards
+  [1,2,3,4].forEach(i => {
+    document.getElementById('card-' + i).classList.remove('active');
+    const ind = document.getElementById('step-ind-' + i);
+    const circ = document.getElementById('step-circle-' + i);
+    ind.classList.remove('active');
+    if (i < n) {
+      ind.classList.add('done');
+      circ.innerHTML = '✓';
+    } else if (i === n) {
+      ind.classList.add('active');
+      ind.classList.remove('done');
+      circ.innerHTML = i;
+    } else {
+      ind.classList.remove('done');
+      circ.innerHTML = i;
+    }
+  });
+  document.getElementById('card-' + n).classList.add('active');
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 4) buildSummary();
+}
+
+function validateStep1() {
+  let ok = true;
+  const ln = document.getElementById('f-lastname');
+  const fn = document.getElementById('f-firstname');
+  if (!ln.value.trim()) {
+    document.getElementById('fg-lastname').classList.add('has-error'); ok = false;
+  }
+  if (!fn.value.trim()) {
+    document.getElementById('fg-firstname').classList.add('has-error'); ok = false;
+  }
+  if (ok) goStep(2);
+}
+
+function clearError(id) {
+  document.getElementById(id).classList.remove('has-error');
+}
+
+function updatePreview() {
+  const fn = document.getElementById('f-firstname').value || '';
+  const ln = document.getElementById('f-lastname') ? document.getElementById('f-lastname').value : '';
+  const cls = document.getElementById('f-class').value;
+  if (fn || ln) {
+    const initials = (fn[0] || '') + (ln[0] || '');
+    document.getElementById('preview-avatar').textContent = initials || '?';
+    document.getElementById('preview-name').textContent = (ln + ' ' + fn).trim() || '—';
+  }
+  if (cls) document.getElementById('preview-class').textContent = cls + ' клас';
+}
+
+// age hint
+document.getElementById('f-bday').addEventListener('change', function() {
+  const d = new Date(this.value);
+  const age = Math.floor((Date.now() - d) / 31557600000);
+  document.getElementById('age-hint').textContent = isNaN(age) ? '' : age + ' років';
+});
+
+function toggleParent(who, on) {
+  if (who === 'dad') {
+    document.getElementById('dad-fields').style.display = on ? 'block' : 'none';
+    document.getElementById('dad-placeholder').style.display = on ? 'none' : 'block';
+  }
+}
+
+function pickRole(chip) {
+  chip.closest('.role-toggle').querySelectorAll('.role-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+}
+
+function toggleProd(card) {
+  card.classList.toggle('selected');
+  calcSubTotal();
+}
+
+function calcSubTotal() {
+  const disc = +(document.getElementById('global-disc').value) || 0;
+  let total = 0;
+  document.querySelectorAll('#card-3 .prod-card.selected').forEach(c => {
+    total += +(c.dataset.price) || 0;
+  });
+  const after = Math.round(total * (1 - disc / 100));
+  const count = document.querySelectorAll('#card-3 .prod-card.selected').length;
+  document.getElementById('sub-total-display').value = after.toLocaleString('uk') + '₴';
+  document.getElementById('subs-hint').textContent =
+    'Обрано: ' + count + ' продукт' + (count === 1 ? '' : count < 5 ? 'и' : 'ів') + ' · ' + after.toLocaleString('uk') + '₴/міс';
+}
+
+function buildSummary() {
+  const fn = document.getElementById('f-firstname').value || '—';
+  const ln = document.getElementById('f-lastname') ? document.getElementById('f-lastname').value : '';
+  const cls = document.getElementById('f-class').value;
+  document.getElementById('preview-avatar').textContent = (fn[0] || '') + (ln[0] || '') || '?';
+  document.getElementById('preview-name').textContent = (ln + ' ' + fn).trim() || '—';
+  document.getElementById('preview-meta').textContent = 'STU-2025-0412';
+  if (cls) document.getElementById('preview-class').textContent = cls + ' клас';
+}
+
+function submitForm() {
+  document.getElementById('mainPage').style.display = 'none';
+  document.getElementById('successScreen').classList.add('active');
+}
+
+function resetForm() {
+  document.getElementById('mainPage').style.display = '';
+  document.getElementById('successScreen').classList.remove('active');
+  goStep(1);
+}
+</script>
+<!-- DEMO NAV (injected) -->
+<div id="demoNav" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;display:flex;gap:4px;background:rgba(26,36,97,.96);backdrop-filter:blur(6px);padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <a href="index.html" data-p="index.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Користувачі</a>
+  <a href="admin-student-profile.html" data-p="admin-student-profile.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Профіль учня</a>
+  <a href="admin-new-student.html" data-p="admin-new-student.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Новий учень</a>
+  <a href="products.html" data-p="products.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Продукти</a>
+</div>
+<script>(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('#demoNav a').forEach(function(a){a.style.background=(a.getAttribute('data-p')===p)?'#F16B11':'transparent';});})();</script>
+</body>
+</html>
