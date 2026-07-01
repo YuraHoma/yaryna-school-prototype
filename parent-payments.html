@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оплати та підписки — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF1FB;
+  --orange: #F16B11; --orange-d: #D95F0F; --orange-light: #FFF0E6;
+  --royal: #3B5BDB; --royal-d: #2F4BC9; --blue-light: #EEF2FF;
+  --white: #FFFFFF; --gray: #F4F5FA; --border: #E5E7F0;
+  --text: #1A1A2E; --muted: #7B7D9A;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --red: #DC2626; --red-bg: #FEE2E2;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --teal: #0D9488;
+  --shadow: 0 1px 3px rgba(26,36,97,.06), 0 6px 20px rgba(26,36,97,.05);
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar { width: 54px; background: linear-gradient(180deg,#3B5BDB,#2F4BC9); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; z-index: 50; }
+.sidebar .logo { width: 36px; height: 36px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 10px; }
+.nav-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: background .15s; color: rgba(255,255,255,.7); flex-shrink: 0; }
+.nav-icon:hover { background: rgba(255,255,255,.12); }
+.nav-icon.active { background: #fff; color: var(--orange); }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.av-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+/* MAIN */
+.main { flex: 1; padding: 26px 40px 60px; max-width: 1280px; margin: 0 auto; width: 100%; }
+
+.page-head { margin-bottom: 22px; }
+.page-head h1 { font-size: 24px; font-weight: 800; }
+.page-head p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* SUMMARY STATS */
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.stat-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
+.stat-card .v { font-size: 24px; font-weight: 800; }
+.stat-card .l { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.stat-card.due .v { color: var(--amber); }
+
+/* BANNER */
+.banner { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: var(--amber-bg); margin-bottom: 22px; flex-wrap: wrap; }
+.banner.ok { background: var(--green-bg); }
+.banner-icon { font-size: 22px; }
+.banner-body { flex: 1; min-width: 0; }
+.banner-title { font-size: 14px; font-weight: 800; color: var(--amber); }
+.banner.ok .banner-title { color: var(--green); }
+.banner-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+/* CARD */
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.card-title-row h3 { font-size: 15px; font-weight: 800; }
+
+/* CHILD HEADER */
+.child-head { display: flex; align-items: center; gap: 12px; }
+.child-head .av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; }
+.child-head .meta { font-size: 11.5px; color: var(--muted); }
+
+/* PRODUCT ROW */
+.prow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.prow:last-child { border-bottom: none; }
+.prow .pname { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; flex: 1; min-width: 160px; }
+.prow .pdate { font-size: 11.5px; color: var(--muted); min-width: 110px; }
+.prow .pamount { font-size: 13.5px; font-weight: 700; min-width: 70px; text-align: right; }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.badge.paid { background: var(--green-bg); color: var(--green); }
+.badge.debt { background: var(--amber-bg); color: var(--amber); }
+.badge.inactive { background: var(--gray); color: var(--muted); }
+.prow-action { display: flex; gap: 6px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; transition: background .15s; white-space: nowrap; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: var(--orange-d); }
+.btn-ghost { background: var(--gray); color: var(--text); }
+.btn-ghost:hover { background: var(--border); }
+.btn-text { background: none; border: none; cursor: pointer; display: inline-flex; align-items: center; color: var(--muted); padding: 9px 8px; font-size: 12.5px; font-weight: 600; font-family: inherit; }
+.btn-text:hover { color: var(--red); }
+.btn-lg { padding: 12px 20px; font-size: 14px; width: 100%; }
+
+/* PAYMENT METHOD */
+.pm-row { display: flex; align-items: center; gap: 14px; }
+.pm-card-icon { width: 52px; height: 36px; border-radius: 8px; background: linear-gradient(135deg,#1A2461,#3547A0); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+.pm-info { flex: 1; }
+.pm-info .t { font-size: 14px; font-weight: 700; }
+.pm-info .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.toggle-row .t { font-size: 13px; font-weight: 700; }
+.toggle-row .s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.toggle { position: relative; width: 42px; height: 24px; flex-shrink: 0; cursor: pointer; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track { position: absolute; inset: 0; border-radius: 12px; background: var(--border); transition: .2s; }
+.toggle input:checked + .toggle-track { background: var(--green); }
+.toggle-track::after { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s; }
+.toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+
+/* DISCOUNT */
+.discount-card { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg,#1A2461,#3547A0); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; color: #fff; }
+.discount-card .ic { font-size: 26px; }
+.discount-card .t { font-size: 14.5px; font-weight: 800; }
+.discount-card .s { font-size: 12px; opacity: .8; margin-top: 2px; }
+
+/* HISTORY TABLE */
+table.hist { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.hist th { text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; padding: 8px 10px; background: var(--gray); }
+table.hist th:first-child { border-radius: 8px 0 0 8px; }
+table.hist th:last-child { border-radius: 0 8px 8px 0; }
+table.hist td { padding: 11px 10px; border-bottom: 1px solid var(--border); }
+table.hist tr:last-child td { border-bottom: none; }
+.hist-amount { font-weight: 700; }
+.hist-status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; }
+.hist-status.success { background: var(--green-bg); color: var(--green); }
+.hist-status.failed { background: var(--red-bg); color: var(--red); }
+.dl-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 14px; }
+.dl-btn:hover { color: var(--royal); }
+.hist-mobile { display: none; }
+
+/* TOAST + MODAL (shared) */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: #fff; padding: 12px 22px; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; transition: all .25s; pointer-events: none; z-index: 999; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(26,36,97,.4); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: #fff; border-radius: 18px; width: 100%; max-width: 420px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.2); max-height: 86vh; overflow-y: auto; }
+.modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.modal p.sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.modal-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 10px; }
+.modal-row span:first-child { color: var(--text); font-weight: 600; }
+.modal-row span:last-child { font-weight: 700; color: var(--muted); flex-shrink: 0; }
+.modal-total { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: 15px; font-weight: 800; margin-top: 4px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+.modal-actions .btn { flex: 1; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.field input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; outline: none; }
+.field input:focus { border-color: var(--royal); }
+.field-row { display: flex; gap: 10px; }
+
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@media (max-width: 900px) {
+  .stat-row { grid-template-columns: 1fr; }
+  .main { padding: 22px 24px 60px; }
+  table.hist { display: none; }
+  .hist-mobile { display: flex; flex-direction: column; }
+}
+@media (max-width: 600px) {
+  body { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: fixed; top: auto; bottom: 0; left: 0; flex-direction: row; align-items: center; justify-content: space-around; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); gap: 0; z-index: 100; box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
+  .sidebar .logo { display: none; }
+  .sidebar-bottom { margin-top: 0; flex-direction: row; }
+  .main { padding: 18px 14px 90px; }
+  .page-head h1 { font-size: 19px; }
+  .card { padding: 16px; }
+  .prow .pname { min-width: 100%; order: 1; }
+  .prow > .badge { order: 2; }
+  .prow .pdate { order: 3; }
+  .prow .pamount { order: 4; margin-left: auto; }
+  .prow-action { order: 5; width: 100%; margin-top: 6px; }
+  #demoNav { bottom: 70px !important; max-width: 92vw; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #demoNav::-webkit-scrollbar { display: none; }
+  #demoNav a { padding: 6px 10px !important; font-size: 11px !important; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { max-width: 100%; border-radius: 18px 18px 0 0; max-height: 80vh; }
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="logo">👪</div>
+  <div class="nav-icon" title="Головна">🏠</div>
+  <div class="nav-icon" title="Розклад">📅</div>
+  <div class="nav-icon" title="Журнал">📊</div>
+  <div class="nav-icon active" title="Оплати">💳</div>
+  <div class="nav-icon" title="Повідомлення">💬</div>
+  <div class="sidebar-bottom">
+    <div class="nav-icon" title="Профіль">👤</div>
+    <div class="av-sm">ТК</div>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="page-head">
+    <h1>Оплати та підписки</h1>
+    <p>Марія та Андрій Коваленко</p>
+  </div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <div id="bannerBox"></div>
+
+  <div class="discount-card">
+    <div class="ic">🎁</div>
+    <div>
+      <div class="t">Сімейна знижка −10% на всі продукти</div>
+      <div class="s">Застосовується автоматично для родин з 2+ дітьми</div>
+    </div>
+  </div>
+
+  <div id="childrenBox"></div>
+
+  <div class="card">
+    <div class="card-title-row"><h3>Спосіб оплати</h3></div>
+    <div class="pm-row">
+      <div class="pm-card-icon" id="pmIcon">VISA</div>
+      <div class="pm-info">
+        <div class="t" id="pmTitle">Visa •••• 4521</div>
+        <div class="s" id="pmSub">Дійсна до 08/27</div>
+      </div>
+      <button class="btn btn-ghost" onclick="openCardModal()">Змінити карту</button>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="t">Автоплатіж</div>
+        <div class="s">Списувати автоматично в день оплати</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="autopayToggle" checked onchange="toggleAutopay()">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row"><h3>Історія оплат</h3></div>
+    <table class="hist">
+      <thead><tr><th>Дата</th><th>Дитина</th><th>Продукт</th><th>Сума</th><th>Статус</th><th></th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+    <div class="hist-mobile" id="histMobile"></div>
+  </div>
+
+</div>
+
+<!-- PAY MODAL -->
+<div class="modal-backdrop" id="payModal" onclick="if(event.target===this)closeModal('payModal')">
+  <div class="modal">
+    <h3 id="payTitle">Оплата заборгованості</h3>
+    <p class="sub" id="paySub">Ярина School</p>
+    <div id="payRows"></div>
+    <div class="modal-total"><span>Разом</span><span id="payTotalTxt">0₴</span></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('payModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="confirmPay()">Підтвердити</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL MODAL -->
+<div class="modal-backdrop" id="cancelModal" onclick="if(event.target===this)closeModal('cancelModal')">
+  <div class="modal">
+    <h3>Скасувати підписку?</h3>
+    <p class="sub" id="cancelSub">Дія набуде чинності з наступного періоду оплати.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('cancelModal')">Назад</button>
+      <button class="btn btn-primary" style="background:var(--red)" onclick="confirmCancel()">Скасувати підписку</button>
+    </div>
+  </div>
+</div>
+
+<!-- CARD MODAL -->
+<div class="modal-backdrop" id="cardModal" onclick="if(event.target===this)closeModal('cardModal')">
+  <div class="modal">
+    <h3>Змінити карту</h3>
+    <p class="sub">Дані картки зберігаються захищено (демо-форма)</p>
+    <div class="field"><label>Номер картки</label><input id="cardNum" placeholder="0000 0000 0000 0000" maxlength="19"></div>
+    <div class="field-row">
+      <div class="field" style="flex:1"><label>Термін дії</label><input id="cardExp" placeholder="MM/YY" maxlength="5"></div>
+      <div class="field" style="flex:1"><label>CVC</label><input placeholder="•••" maxlength="3"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('cardModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="confirmCard()">Зберегти картку</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CHILDREN = [
+  { key:'maria', name:'Марія Коваленко', short:'Марія', av:'МК', avColor:'#3B5BDB',
+    products: [
+      {icon:'🏫', name:'Ярина School 1–4', status:'paid', amount:'6 500₴', date:'Наступне: 24.07.2026'},
+      {icon:'🌐', name:'Англійська з носієм', status:'paid', amount:'1 620₴', date:'Наступне: 24.07.2026'},
+      {icon:'♟', name:'Шахи (онлайн)', status:'paid', amount:'560₴', date:'Наступне: 24.07.2026'},
+      {icon:'💻', name:'Програмування', status:'debt', amount:'560₴', date:'Прострочено з 24.06.2026'},
+      {icon:'🎨', name:'Арт-студія', status:'inactive', amount:'—', date:'—'}
+    ]
+  },
+  { key:'andriy', name:'Андрій Коваленко', short:'Андрій', av:'АК', avColor:'#0D9488',
+    products: [
+      {icon:'🏫', name:'Навчання грамоти (школа)', status:'debt', amount:'2 400₴', date:'Прострочено з 15.06.2026'},
+      {icon:'🎨', name:'Малювання (факультатив)', status:'paid', amount:'350₴', date:'Наступне: 10.07.2026'}
+    ]
+  }
+];
+
+const PAYMENT_METHOD = { brand:'VISA', last4:'4521', exp:'08/27' };
+let autopay = true;
+
+const HISTORY = [
+  {date:'24.05.2026', child:'Марія', product:'Ярина School 1–4', amount:'6 500₴', status:'success'},
+  {date:'24.05.2026', child:'Марія', product:'Англійська з носієм', amount:'1 620₴', status:'success'},
+  {date:'15.05.2026', child:'Андрій', product:'Малювання (факультатив)', amount:'350₴', status:'success'},
+  {date:'24.04.2026', child:'Марія', product:'Програмування', amount:'560₴', status:'failed'},
+  {date:'24.04.2026', child:'Марія', product:'Шахи (онлайн)', amount:'560₴', status:'success'}
+];
+
+function fmtUAH(n) { return n.toLocaleString('uk') + '₴'; }
+function parseAmt(s) { return parseInt(String(s).replace(/\D/g,'')) || 0; }
+
+function badgeFor(status) {
+  const label = {paid:'Сплачено', debt:'Борг', inactive:'Не активний'}[status];
+  return `<span class="badge ${status}">${label}</span>`;
+}
+
+function render() {
+  // stats
+  let totalActive = 0, totalDue = 0, allDebts = [];
+  CHILDREN.forEach(c => c.products.forEach(p => {
+    if (p.status !== 'inactive') totalActive++;
+    if (p.status === 'debt') { totalDue += parseAmt(p.amount); allDebts.push({child:c, product:p}); }
+  }));
+  document.getElementById('statRow').innerHTML = `
+    <div class="stat-card"><div class="v">${totalActive}</div><div class="l">Активних підписок · 2 дитини</div></div>
+    <div class="stat-card ${totalDue>0?'due':''}"><div class="v">${totalDue>0?fmtUAH(totalDue):'0₴'}</div><div class="l">До сплати зараз</div></div>
+    <div class="stat-card"><div class="v">24.07</div><div class="l">Наступне регулярне списання</div></div>
+  `;
+
+  // banner
+  const bb = document.getElementById('bannerBox');
+  if (allDebts.length === 0) {
+    bb.innerHTML = `<div class="banner ok"><div class="banner-icon">✅</div><div class="banner-body"><div class="banner-title">Усі підписки сплачено</div><div class="banner-sub">Найближче списання — 24.07.2026</div></div></div>`;
+  } else {
+    bb.innerHTML = `<div class="banner">
+      <div class="banner-icon">⚠️</div>
+      <div class="banner-body">
+        <div class="banner-title">У вас ${allDebts.length} неоплачені підписки на ${fmtUAH(totalDue)}</div>
+        <div class="banner-sub">Сплатіть, щоб уникнути блокування доступу до занять</div>
+      </div>
+      <button class="btn btn-primary" onclick="openPayAll()">Сплатити все</button>
+    </div>`;
+  }
+
+  // children sections
+  document.getElementById('childrenBox').innerHTML = CHILDREN.map(c => {
+    const monthly = c.products.filter(p=>p.status!=='inactive').reduce((s,p)=>s+parseAmt(p.amount),0);
+    return `
+    <div class="card">
+      <div class="card-title-row">
+        <div class="child-head">
+          <span class="av" style="background:${c.avColor}">${c.av}</span>
+          <div><div style="font-weight:800;font-size:14px">${c.name}</div><div class="meta">${c.products.filter(p=>p.status!=='inactive').length} активних · ${fmtUAH(monthly)}/міс</div></div>
+        </div>
+        <button class="btn btn-ghost" onclick="showToast('Перехід у Магазин (демо)')">+ Додати продукт</button>
+      </div>
+      ${c.products.map((p,i) => `
+        <div class="prow">
+          <div class="pname">${p.icon} ${p.name}</div>
+          <div class="pdate">${p.date}</div>
+          ${badgeFor(p.status)}
+          <div class="pamount">${p.amount}</div>
+          <div class="prow-action">
+            ${p.status === 'debt' ? `<button class="btn btn-primary" onclick="openPayOne('${c.key}',${i})">Сплатити</button>` : ''}
+            ${p.status === 'paid' ? `<button class="btn-text" onclick="openCancel('${c.key}',${i})">Скасувати</button>` : ''}
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  // payment method
+  document.getElementById('pmTitle').textContent = PAYMENT_METHOD.brand[0]+PAYMENT_METHOD.brand.slice(1).toLowerCase()+' •••• '+PAYMENT_METHOD.last4;
+  document.getElementById('pmSub').textContent = 'Дійсна до '+PAYMENT_METHOD.exp;
+  document.getElementById('autopayToggle').checked = autopay;
+
+  // history
+  document.getElementById('histBody').innerHTML = HISTORY.map(h => `
+    <tr>
+      <td>${h.date}</td><td>${h.child}</td><td>${h.product}</td>
+      <td class="hist-amount">${h.amount}</td>
+      <td><span class="hist-status ${h.status}">${h.status==='success'?'✓ Успішно':'✕ Не вдалось'}</span></td>
+      <td>${h.status==='success' ? `<button class="dl-btn" onclick="showToast('Чек завантажено (демо)')" title="Завантажити чек">⬇️</button>` : ''}</td>
+    </tr>`).join('');
+
+  document.getElementById('histMobile').innerHTML = HISTORY.map(h => `
+    <div class="prow">
+      <div class="pname">${h.product}</div>
+      <div class="pdate">${h.child} · ${h.date}</div>
+      <span class="hist-status ${h.status}" style="border-radius:20px">${h.status==='success'?'✓':'✕'}</span>
+      <div class="pamount">${h.amount}</div>
+    </div>`).join('');
+}
+
+// ---- Pay flow ----
+let payContext = null; // {type:'all'|'one', childKey, idx}
+
+function openPayAll() {
+  const items = [];
+  CHILDREN.forEach(c => c.products.forEach((p,i) => { if (p.status==='debt') items.push({c,p,i}); }));
+  payContext = { type:'all' };
+  document.getElementById('payTitle').textContent = 'Оплата всіх заборгованостей';
+  document.getElementById('paySub').textContent = '2 дитини · '+items.length+' підписки';
+  renderPayRows(items.map(x => ({label: x.c.short+' · '+x.p.icon+' '+x.p.name, amount: x.p.amount})));
+  document.getElementById('payModal').classList.add('open');
+}
+function openPayOne(childKey, idx) {
+  const c = CHILDREN.find(x=>x.key===childKey);
+  const p = c.products[idx];
+  payContext = { type:'one', childKey, idx };
+  document.getElementById('payTitle').textContent = 'Оплата заборгованості';
+  document.getElementById('paySub').textContent = c.name;
+  renderPayRows([{label: p.icon+' '+p.name, amount: p.amount}]);
+  document.getElementById('payModal').classList.add('open');
+}
+function renderPayRows(rows) {
+  document.getElementById('payRows').innerHTML = rows.map(r => `<div class="modal-row"><span>${r.label}</span><span>${r.amount}</span></div>`).join('');
+  const total = rows.reduce((s,r)=>s+parseAmt(r.amount),0);
+  document.getElementById('payTotalTxt').textContent = fmtUAH(total);
+}
+function confirmPay() {
+  if (payContext.type === 'all') {
+    CHILDREN.forEach(c => c.products.forEach(p => { if (p.status==='debt') { p.status='paid'; p.date='Наступне: 24.07.2026'; } }));
+  } else {
+    const c = CHILDREN.find(x=>x.key===payContext.childKey);
+    c.products[payContext.idx].status = 'paid';
+    c.products[payContext.idx].date = 'Наступне: 24.07.2026';
+  }
+  closeModal('payModal');
+  render();
+  showToast('✅ Оплату підтверджено (демо)');
+}
+
+// ---- Cancel flow ----
+let cancelContext = null;
+function shortName(c){ return c.short || c.name; }
+function openCancel(childKey, idx) {
+  const c = CHILDREN.find(x=>x.key===childKey);
+  cancelContext = { childKey, idx };
+  document.getElementById('cancelSub').textContent = '«'+c.products[idx].name+'» для '+shortName(c)+'. Дія набуде чинності з наступного періоду оплати.';
+  document.getElementById('cancelModal').classList.add('open');
+}
+function confirmCancel() {
+  const c = CHILDREN.find(x=>x.key===cancelContext.childKey);
+  c.products[cancelContext.idx].status = 'inactive';
+  c.products[cancelContext.idx].date = '—';
+  closeModal('cancelModal');
+  render();
+  showToast('Підписку скасовано (демо)');
+}
+
+// ---- Card modal ----
+function openCardModal(){ document.getElementById('cardModal').classList.add('open'); }
+function confirmCard() {
+  const num = document.getElementById('cardNum').value.replace(/\D/g,'');
+  if (num.length >= 4) PAYMENT_METHOD.last4 = num.slice(-4);
+  const exp = document.getElementById('cardExp').value;
+  if (exp) PAYMENT_METHOD.exp = exp;
+  closeModal('cardModal');
+  render();
+  showToast('💳 Картку оновлено (демо)');
+}
+
+function toggleAutopay() {
+  autopay = document.getElementById('autopayToggle').checked;
+  showToast(autopay ? 'Автоплатіж увімкнено' : 'Автоплатіж вимкнено');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+render();
+</script>
+
+<!-- DEMO NAV (injected) -->
+<div id="demoNav" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;gap:4px;background:rgba(26,36,97,.96);backdrop-filter:blur(6px);padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <a href="index.html" data-p="index.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Користувачі</a>
+  <a href="admin-student-profile.html" data-p="admin-student-profile.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Профіль учня</a>
+  <a href="admin-new-student.html" data-p="admin-new-student.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Новий учень</a>
+  <a href="products.html" data-p="products.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Продукти</a>
+  <a href="parent-dashboard.html" data-p="parent-dashboard.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Батьки</a>
+  <a href="parent-payments.html" data-p="parent-payments.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Оплати</a>
+  <a href="user-login.html" data-p="user-login.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Учень (User)</a>
+</div>
+<script>(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('#demoNav a').forEach(function(a){a.style.background=(a.getAttribute('data-p')===p)?'#F16B11':'transparent';});})();</script>
+</body>
+</html>

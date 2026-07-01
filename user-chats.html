@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чати — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF1FB;
+  --orange: #F16B11;
+  --royal: #3B5BDB; --royal-dark: #2F4BC9;
+  --white: #FFFFFF;
+  --text: #0B111E;
+  --muted: #8D9095;
+  --border: #EDEFF0;
+  --gray: #F6FAFD;
+  --link-blue: #346AE5;
+  --shadow: 0 1px 3px rgba(26,36,97,.06), 0 6px 20px rgba(26,36,97,.05);
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 54px; background: linear-gradient(180deg,#3B5BDB,#2F4BC9); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; }
+.sidebar .av-top { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; }
+.nav-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: background .15s; color: rgba(255,255,255,.7); text-decoration: none; }
+.nav-icon:hover { background: rgba(255,255,255,.12); color: #fff; }
+.nav-icon.active { background: #fff; color: var(--orange); }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.av-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+/* ── PAGE ── */
+.page { flex: 1; padding: 22px; overflow: hidden; }
+.chat-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); height: 100%; display: grid; grid-template-columns: 300px 1fr; overflow: hidden; }
+
+/* ── CHAT LIST ── */
+.chat-list { border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+.chat-list-head { padding: 18px 18px 12px; }
+.chat-list-head h2 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+.search { display: flex; align-items: center; gap: 8px; background: var(--gray); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.search input { border: none; background: none; outline: none; font-size: 13px; width: 100%; font-family: inherit; }
+.chat-items { flex: 1; overflow-y: auto; }
+.chat-item { display: flex; align-items: center; gap: 11px; padding: 12px 18px; cursor: pointer; border-left: 3px solid transparent; }
+.chat-item:hover { background: var(--gray); }
+.chat-item.active { background: #EEF2FF; border-left-color: var(--royal); }
+.ci-av { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0; }
+.ci-body { flex: 1; min-width: 0; }
+.ci-top { display: flex; align-items: center; gap: 6px; }
+.ci-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-pin { font-size: 11px; color: var(--muted); }
+.ci-msg { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.ci-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ci-time { font-size: 11px; color: var(--muted); }
+.ci-unread { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* ── CHAT WINDOW ── */
+.chat-win { display: flex; flex-direction: column; min-width: 0; }
+.win-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.win-head .h-av { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff; }
+.win-head .h-name { font-size: 15px; font-weight: 800; }
+.win-head .h-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.msg-feed { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--gray); }
+.msg { max-width: 68%; }
+.msg.in { align-self: flex-start; }
+.msg.out { align-self: flex-end; }
+.msg-author { font-size: 11px; font-weight: 700; color: var(--royal); margin-bottom: 4px; }
+.bubble { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.msg.in .bubble { background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg.out .bubble { background: var(--link-blue); color: #fff; border-bottom-right-radius: 4px; }
+.msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.msg.out .msg-time { text-align: right; }
+.win-input { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.win-input input { flex: 1; height: 44px; padding: 0 16px; border: 1.5px solid var(--border); border-radius: 22px; font-size: 13px; outline: none; font-family: inherit; }
+.win-input input:focus { border-color: var(--royal); }
+.send-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--orange); color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0; }
+.send-btn:hover { background: #E05F0C; }
+.chat-items::-webkit-scrollbar, .msg-feed::-webkit-scrollbar { width: 6px; }
+.chat-items::-webkit-scrollbar-thumb, .msg-feed::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <a class="av-top" href="user-home.html" title="Головна">🧒</a>
+  <a class="nav-icon" href="user-home.html" title="Головна">⌂</a>
+  <a class="nav-icon" href="user-schedule.html" title="Розклад">📅</a>
+  <a class="nav-icon active" href="user-chats.html" title="Чати">💬</a>
+  <a class="nav-icon" href="user-lesson-content.html" title="Уроки">📚</a>
+  <div class="sidebar-bottom">
+    <a class="nav-icon" href="user-notifications.html" title="Сповіщення">🔔</a>
+    <div class="av-sm">МК</div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="chat-card">
+
+    <!-- CHAT LIST -->
+    <div class="chat-list">
+      <div class="chat-list-head">
+        <h2>Чати</h2>
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8D9095" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Пошук чату...">
+        </div>
+      </div>
+      <div class="chat-items">
+        <div class="chat-item" data-chat="official" onclick="openChat(this)">
+          <div class="ci-av" style="background:var(--royal)">Я</div>
+          <div class="ci-body">
+            <div class="ci-top"><span class="ci-name">Ярина School Online</span><span class="ci-pin">📌</span></div>
+            <div class="ci-msg">Нагадуємо про оплату за липень</div>
+          </div>
+          <div class="ci-meta"><span class="ci-time">10:12</span></div>
+        </div>
+        <div class="chat-item active" data-chat="class" onclick="openChat(this)">
+          <div class="ci-av" style="background:var(--orange)">3А</div>
+          <div class="ci-body">
+            <div class="ci-top"><span class="ci-name">3-А клас</span></div>
+            <div class="ci-msg">Ірина Сидоренко: Завтра контрольна</div>
+          </div>
+          <div class="ci-meta"><span class="ci-time">11:40</span><span class="ci-unread">3</span></div>
+        </div>
+        <div class="chat-item" data-chat="teacher" onclick="openChat(this)">
+          <div class="ci-av" style="background:#7C3AED">ІС</div>
+          <div class="ci-body">
+            <div class="ci-top"><span class="ci-name">Ірина Сидоренко</span></div>
+            <div class="ci-msg">Молодець за домашнє завдання!</div>
+          </div>
+          <div class="ci-meta"><span class="ci-time">Вчора</span></div>
+        </div>
+        <div class="chat-item" data-chat="english" onclick="openChat(this)">
+          <div class="ci-av" style="background:#0D9488">EN</div>
+          <div class="ci-body">
+            <div class="ci-top"><span class="ci-name">Англійська · група</span></div>
+            <div class="ci-msg">Native Speaker: See you tomorrow!</div>
+          </div>
+          <div class="ci-meta"><span class="ci-time">Пн</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT WINDOW -->
+    <div class="chat-win">
+      <div class="win-head">
+        <div class="h-av" id="winAv" style="background:var(--orange)">3А</div>
+        <div>
+          <div class="h-name" id="winName">3-А клас</div>
+          <div class="h-sub" id="winSub">28 учасників · Ірина Сидоренко</div>
+        </div>
+      </div>
+      <div class="msg-feed" id="msgFeed">
+        <div class="msg in"><div class="msg-author">Ірина Сидоренко</div><div class="bubble">Діти, завтра о 09:00 контрольна з математики. Повторіть множення двоцифрових чисел 🙂</div><div class="msg-time">11:32</div></div>
+        <div class="msg in"><div class="msg-author">Ірина Сидоренко</div><div class="bubble">Хто не встиг здати домашнє — надішліть до вечора.</div><div class="msg-time">11:33</div></div>
+        <div class="msg out"><div class="bubble">Дякую! Я вже повторюю 📚</div><div class="msg-time">11:40</div></div>
+      </div>
+      <div class="win-input">
+        <input type="text" id="msgInput" placeholder="Напишіть повідомлення..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const chats = {
+  official: {
+    name: 'Ярина School Online', sub: 'Офіційний канал школи', av: 'Я', color: 'var(--royal)',
+    msgs: [
+      { dir: 'in', author: 'Ярина School', text: 'Вітаємо у новому навчальному тижні! 🎒', time: '09:00' },
+      { dir: 'in', author: 'Ярина School', text: 'Нагадуємо про оплату за липень до 24 числа.', time: '10:12' }
+    ]
+  },
+  class: {
+    name: '3-А клас', sub: '28 учасників · Ірина Сидоренко', av: '3А', color: 'var(--orange)',
+    msgs: [
+      { dir: 'in', author: 'Ірина Сидоренко', text: 'Діти, завтра о 09:00 контрольна з математики. Повторіть множення двоцифрових чисел 🙂', time: '11:32' },
+      { dir: 'in', author: 'Ірина Сидоренко', text: 'Хто не встиг здати домашнє — надішліть до вечора.', time: '11:33' },
+      { dir: 'out', author: '', text: 'Дякую! Я вже повторюю 📚', time: '11:40' }
+    ]
+  },
+  teacher: {
+    name: 'Ірина Сидоренко', sub: 'Класний керівник · онлайн', av: 'ІС', color: '#7C3AED',
+    msgs: [
+      { dir: 'in', author: 'Ірина Сидоренко', text: 'Маріє, молодець за домашнє завдання! 🌟', time: 'Вчора' },
+      { dir: 'out', author: '', text: 'Дякую! Було цікаво 😊', time: 'Вчора' }
+    ]
+  },
+  english: {
+    name: 'Англійська · група', sub: '12 учасників · Native Speaker', av: 'EN', color: '#0D9488',
+    msgs: [
+      { dir: 'in', author: 'Native Speaker', text: 'Great job today, everyone! See you tomorrow!', time: 'Пн' },
+      { dir: 'out', author: '', text: 'Thank you! 👋', time: 'Пн' }
+    ]
+  }
+};
+function openChat(el) {
+  document.querySelectorAll('.chat-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const unread = el.querySelector('.ci-unread'); if (unread) unread.remove();
+  const c = chats[el.dataset.chat];
+  document.getElementById('winName').textContent = c.name;
+  document.getElementById('winSub').textContent = c.sub;
+  const av = document.getElementById('winAv');
+  av.textContent = c.av; av.style.background = c.color;
+  const feed = document.getElementById('msgFeed');
+  feed.innerHTML = c.msgs.map(m =>
+    `<div class="msg ${m.dir}">${m.author ? `<div class="msg-author">${m.author}</div>` : ''}<div class="bubble">${m.text}</div><div class="msg-time">${m.time}</div></div>`
+  ).join('');
+  feed.scrollTop = feed.scrollHeight;
+}
+function sendMsg() {
+  const inp = document.getElementById('msgInput');
+  const txt = inp.value.trim(); if (!txt) return;
+  const feed = document.getElementById('msgFeed');
+  const now = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+  feed.insertAdjacentHTML('beforeend', `<div class="msg out"><div class="bubble">${txt.replace(/</g,'&lt;')}</div><div class="msg-time">${now}</div></div>`);
+  inp.value = ''; feed.scrollTop = feed.scrollHeight;
+}
+</script>
+
+</body>
+</html>

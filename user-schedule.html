@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розклад — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF1FB;
+  --orange: #F16B11;
+  --royal: #3B5BDB; --royal-dark: #2F4BC9;
+  --white: #FFFFFF;
+  --text: #0B111E;
+  --muted: #8D9095;
+  --border: #EDEFF0;
+  --gray: #F6FAFD;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --shadow: 0 1px 3px rgba(26,36,97,.06), 0 6px 20px rgba(26,36,97,.05);
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 54px; background: linear-gradient(180deg,#3B5BDB,#2F4BC9); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; }
+.sidebar .av-top { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; }
+.nav-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: background .15s; color: rgba(255,255,255,.7); text-decoration: none; }
+.nav-icon:hover { background: rgba(255,255,255,.12); color: #fff; }
+.nav-icon.active { background: #fff; color: var(--orange); }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.av-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+/* ── PAGE ── */
+.page { flex: 1; display: flex; flex-direction: column; padding: 22px; overflow: hidden; }
+.page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.page-head h1 { font-size: 22px; font-weight: 800; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: #E05F0C; }
+.btn-ghost { background: var(--gray); color: var(--text); border: 1.5px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+.nav-arrows { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nav-arrows .month { font-size: 14px; font-weight: 700; min-width: 130px; text-align: center; }
+.arrow-btn { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; font-size: 14px; color: var(--muted); }
+.arrow-btn:hover { border-color: var(--royal); color: var(--royal); }
+
+/* ── CALENDAR CARD ── */
+.cal-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.week-head { display: grid; grid-template-columns: 64px repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+.week-head .corner { border-right: 1px solid var(--border); }
+.day-col-h { padding: 12px 8px; text-align: center; border-right: 1px solid var(--border); }
+.day-col-h:last-child { border-right: none; }
+.day-col-h .dow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.day-col-h .dnum { font-size: 18px; font-weight: 700; margin-top: 4px; }
+.day-col-h.today .dnum { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--orange); color: #fff; }
+.grid-body { flex: 1; overflow-y: auto; }
+.time-row { display: grid; grid-template-columns: 64px repeat(7, 1fr); min-height: 72px; border-bottom: 1px solid var(--border); }
+.time-label { padding: 6px 8px; font-size: 12px; color: var(--muted); border-right: 1px solid var(--border); text-align: right; }
+.slot { border-right: 1px solid var(--border); padding: 4px; position: relative; }
+.slot:last-child { border-right: none; }
+.lesson-chip { border-radius: 8px; padding: 6px 8px 6px 12px; font-size: 12px; position: relative; overflow: hidden; cursor: pointer; height: 100%; background: var(--gray); }
+.lesson-chip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px 0 0 4px; }
+.lesson-chip.blue::before { background: var(--royal); }
+.lesson-chip.green::before { background: var(--green); }
+.lesson-chip .kind { font-size: 10px; color: var(--muted); }
+.lesson-chip .subj { font-weight: 700; margin: 1px 0; }
+.lesson-chip .loc { font-size: 11px; color: var(--muted); }
+.grid-body::-webkit-scrollbar { width: 6px; } .grid-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <a class="av-top" href="user-home.html" title="Головна">🧒</a>
+  <a class="nav-icon" href="user-home.html" title="Головна">⌂</a>
+  <a class="nav-icon active" href="user-schedule.html" title="Розклад">📅</a>
+  <a class="nav-icon" href="user-chats.html" title="Чати">💬</a>
+  <a class="nav-icon" href="user-lesson-content.html" title="Уроки">📚</a>
+  <div class="sidebar-bottom">
+    <a class="nav-icon" href="user-notifications.html" title="Сповіщення">🔔</a>
+    <div class="av-sm">МК</div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-head">
+    <h1>Розклад</h1>
+    <button class="btn btn-ghost">Сьогодні</button>
+    <div class="nav-arrows">
+      <button class="arrow-btn">‹</button>
+      <span class="month">1–7 липня 2026</span>
+      <button class="arrow-btn">›</button>
+    </div>
+  </div>
+
+  <div class="cal-card">
+    <div class="week-head">
+      <div class="corner"></div>
+      <div class="day-col-h"><div class="dow">Пн</div><div class="dnum">1</div></div>
+      <div class="day-col-h today"><div class="dow">Вт</div><div class="dnum">2</div></div>
+      <div class="day-col-h"><div class="dow">Ср</div><div class="dnum">3</div></div>
+      <div class="day-col-h"><div class="dow">Чт</div><div class="dnum">4</div></div>
+      <div class="day-col-h"><div class="dow">Пт</div><div class="dnum">5</div></div>
+      <div class="day-col-h"><div class="dow">Сб</div><div class="dnum">6</div></div>
+      <div class="day-col-h"><div class="dow">Нд</div><div class="dnum">7</div></div>
+    </div>
+    <div class="grid-body">
+
+      <div class="time-row">
+        <div class="time-label">09:00</div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Математика</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Математика</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Математика</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="time-label">10:00</div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Укр. мова</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Укр. мова</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Читання</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Укр. мова</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="time-label">11:00</div>
+        <div class="slot"></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Я досліджую світ</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Я досліджую світ</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Математика</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="time-label">12:00</div>
+        <div class="slot"><div class="lesson-chip green"><div class="kind">Факультатив</div><div class="subj">Шахи</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Англійська</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Англійська</div><div class="loc">Online</div></div></div>
+        <div class="slot"><div class="lesson-chip green"><div class="kind">Факультатив</div><div class="subj">Арт-студія</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="time-label">13:00</div>
+        <div class="slot"></div><div class="slot"></div>
+        <div class="slot"><div class="lesson-chip green"><div class="kind">Факультатив</div><div class="subj">Програмування</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="time-label">14:00</div>
+        <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+        <div class="slot"><div class="lesson-chip blue"><div class="kind">Урок</div><div class="subj">Читання</div><div class="loc">Online</div></div></div>
+        <div class="slot"></div><div class="slot"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="time-label">15:00</div>
+        <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

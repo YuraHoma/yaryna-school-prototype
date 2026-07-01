@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аудіювання — Урок 12 · Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF1FB;
+  --orange: #F16B11;
+  --royal: #3B5BDB; --royal-dark: #2F4BC9;
+  --white: #FFFFFF;
+  --text: #0B111E;
+  --muted: #8D9095;
+  --border: #EDEFF0;
+  --gray: #F6FAFD;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --shadow: 0 1px 3px rgba(26,36,97,.06), 0 6px 20px rgba(26,36,97,.05);
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar { width: 54px; background: linear-gradient(180deg,#3B5BDB,#2F4BC9); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; }
+.sidebar .av-top { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; }
+.nav-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: background .15s; color: rgba(255,255,255,.7); text-decoration: none; }
+.nav-icon:hover { background: rgba(255,255,255,.12); color: #fff; }
+.nav-icon.active { background: #fff; color: var(--orange); }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.av-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+.page { flex: 1; display: flex; flex-direction: column; padding: 22px; overflow: hidden; }
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.back-btn { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; font-size: 16px; color: var(--muted); text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.back-btn:hover { border-color: var(--royal); color: var(--royal); }
+.page-head h1 { font-size: 20px; font-weight: 800; }
+
+.lesson-shell { flex: 1; display: grid; grid-template-columns: 280px 1fr; gap: 18px; overflow: hidden; }
+.lesson-menu { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow-y: auto; padding: 8px; }
+.lm-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 12px 12px 8px; }
+.lm-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; text-decoration: none; color: var(--text); }
+.lm-item:hover { background: var(--gray); }
+.lm-item.active { background: var(--orange); color: #fff; }
+.lm-ic { width: 26px; height: 26px; border-radius: 7px; background: var(--gray); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.lm-item.active .lm-ic { background: rgba(255,255,255,.25); }
+.lm-item .lm-name { font-weight: 600; }
+
+.content-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow-y: auto; padding: 28px; }
+.test-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.lesson-label { font-size: 12px; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: .6px; }
+.test-h { font-size: 22px; font-weight: 800; margin: 6px 0 2px; }
+.test-sub { font-size: 13px; color: var(--muted); }
+.pill { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #F0FDFA; color: #0D9488; margin-left: auto; white-space: nowrap; }
+
+/* ── AUDIO PLAYER ── */
+.player { background: linear-gradient(135deg, var(--royal), var(--royal-dark)); border-radius: 14px; padding: 18px 20px; color: #fff; margin-bottom: 24px; }
+.player-top { display: flex; align-items: center; gap: 14px; }
+.play-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--orange); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.player-title { font-size: 14px; font-weight: 700; }
+.player-sub { font-size: 12px; opacity: .75; margin-top: 2px; }
+.player-ctrls { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 16px; opacity: .85; }
+.player-ctrls span { cursor: pointer; }
+.player-bar-wrap { margin-top: 16px; }
+.player-bar { height: 5px; background: rgba(255,255,255,.25); border-radius: 3px; cursor: pointer; }
+.player-bar-fill { height: 100%; width: 0%; background: var(--orange); border-radius: 3px; transition: width .3s; }
+.player-time { display: flex; justify-content: space-between; font-size: 11px; opacity: .8; margin-top: 6px; }
+
+.q-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+.q-num { font-size: 12px; font-weight: 700; color: var(--muted); }
+.q-text { font-size: 16px; font-weight: 700; margin: 4px 0 14px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; font-size: 14px; transition: all .12s; }
+.opt:last-child { margin-bottom: 0; }
+.opt:hover { border-color: var(--royal); }
+.opt.selected { border-color: var(--orange); background: #FFF6EF; }
+.opt-mark { width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 50%; flex-shrink: 0; }
+.opt.selected .opt-mark { border-color: var(--orange); background: var(--orange); }
+
+.btn-submit { width: 100%; height: 50px; border: none; border-radius: 12px; background: var(--orange); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.btn-submit:hover { background: #E05F0C; }
+.done-msg { display: none; background: var(--green-bg); color: var(--green); border-radius: 12px; padding: 16px; text-align: center; font-weight: 700; font-size: 15px; }
+.lesson-menu::-webkit-scrollbar, .content-card::-webkit-scrollbar { width: 6px; }
+.lesson-menu::-webkit-scrollbar-thumb, .content-card::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <a class="av-top" href="user-home.html" title="Головна">🧒</a>
+  <a class="nav-icon" href="user-home.html" title="Головна">⌂</a>
+  <a class="nav-icon" href="user-schedule.html" title="Розклад">📅</a>
+  <a class="nav-icon" href="user-chats.html" title="Чати">💬</a>
+  <a class="nav-icon active" href="user-lesson-content.html" title="Уроки">📚</a>
+  <div class="sidebar-bottom">
+    <a class="nav-icon" href="user-notifications.html" title="Сповіщення">🔔</a>
+    <div class="av-sm">МК</div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-head">
+    <a class="back-btn" href="user-lesson-content.html" title="Назад до уроку">←</a>
+    <h1>Аудіювання</h1>
+  </div>
+
+  <div class="lesson-shell">
+    <div class="lesson-menu">
+      <div class="lm-title">Меню уроку</div>
+      <a class="lm-item" href="user-lesson-content.html"><div class="lm-ic">📄</div><span class="lm-name">Сторінка 1</span></a>
+      <a class="lm-item" href="user-test.html"><div class="lm-ic">📝</div><span class="lm-name">Тест</span></a>
+      <a class="lm-item" href="user-lesson-content.html"><div class="lm-ic">📄</div><span class="lm-name">Сторінка 2</span></a>
+      <a class="lm-item" href="user-lesson-content.html"><div class="lm-ic">📄</div><span class="lm-name">Сторінка 3</span></a>
+      <a class="lm-item active" href="user-listening.html"><div class="lm-ic">🎧</div><span class="lm-name">Аудіювання</span></a>
+    </div>
+
+    <div class="content-card">
+      <div class="test-head">
+        <div>
+          <div class="lesson-label">Урок 12</div>
+          <div class="test-h">Послухай і дай відповідь</div>
+          <div class="test-sub">Уважно прослухай запис, а потім обери правильну відповідь</div>
+        </div>
+        <span class="pill">Аудіювання</span>
+      </div>
+
+      <div class="player">
+        <div class="player-top">
+          <button class="play-btn" id="playBtn" onclick="togglePlay()">
+            <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+          <div>
+            <div class="player-title">Задача про яблука</div>
+            <div class="player-sub">Аудіозапис · Математика</div>
+          </div>
+          <div class="player-ctrls"><span title="Гучність">🔊</span><span title="Більше">⋯</span></div>
+        </div>
+        <div class="player-bar-wrap">
+          <div class="player-bar" onclick="seek(event)"><div class="player-bar-fill" id="barFill"></div></div>
+          <div class="player-time"><span id="curTime">0:00</span><span>1:23</span></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-num">Питання 1</div>
+        <div class="q-text">Скільки всього яблук було у трьох кошиках?</div>
+        <div class="opt" onclick="pickRadio(this)"><div class="opt-mark"></div><span>9 яблук</span></div>
+        <div class="opt" onclick="pickRadio(this)"><div class="opt-mark"></div><span>12 яблук</span></div>
+        <div class="opt" onclick="pickRadio(this)"><div class="opt-mark"></div><span>15 яблук</span></div>
+        <div class="opt" onclick="pickRadio(this)"><div class="opt-mark"></div><span>18 яблук</span></div>
+      </div>
+
+      <button class="btn-submit" onclick="submitListening()">Відправити</button>
+      <div class="done-msg" id="doneMsg">🎉 Дякуємо! Твою відповідь надіслано вчителю.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let playing = false, prog = 0, timer = null;
+const TOTAL = 83; // 1:23 in seconds
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('playIcon').innerHTML = playing
+    ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    : '<polygon points="5 3 19 12 5 21 5 3"/>';
+  if (playing) {
+    timer = setInterval(() => {
+      prog += 1;
+      if (prog >= TOTAL) { prog = TOTAL; togglePlay(); }
+      renderProgress();
+    }, 1000);
+  } else { clearInterval(timer); }
+}
+function renderProgress() {
+  document.getElementById('barFill').style.width = (prog / TOTAL * 100) + '%';
+  const m = Math.floor(prog / 60), s = prog % 60;
+  document.getElementById('curTime').textContent = m + ':' + String(s).padStart(2, '0');
+}
+function seek(e) {
+  const bar = e.currentTarget;
+  const ratio = (e.clientX - bar.getBoundingClientRect().left) / bar.offsetWidth;
+  prog = Math.round(ratio * TOTAL); renderProgress();
+}
+function pickRadio(el) {
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function submitListening() {
+  document.getElementById('doneMsg').style.display = 'block';
+  document.querySelector('.btn-submit').style.display = 'none';
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Головна — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --orange: #F16B11;
+  --royal: #3B5BDB; --royal-dark: #2F4BC9;
+  --white: #FFFFFF;
+  --text: #0B111E;
+  --muted: #8D9095;
+  --border: #EDEFF0;
+  --gray: #F6FAFD;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --link-blue: #346AE5;
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #E7ECFB; color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+
+/* ── PHONE FRAME ── */
+.phone { width: 412px; max-width: 100%; height: 860px; max-height: calc(100vh - 48px); background: var(--white); border-radius: 32px; box-shadow: 0 30px 70px rgba(11,17,30,.28); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.phone-scroll { flex: 1; overflow-y: auto; padding: 0 18px 28px; }
+.phone-scroll::-webkit-scrollbar { width: 0; }
+
+/* ── HEADER ── */
+.m-header { display: flex; align-items: center; gap: 12px; padding: 18px; position: sticky; top: 0; background: var(--white); z-index: 5; }
+.hamb { width: 38px; height: 38px; border-radius: 11px; background: var(--gray); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-direction: column; gap: 3px; }
+.hamb span { width: 16px; height: 2px; background: var(--text); border-radius: 2px; }
+.m-char { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--royal), var(--royal-dark)); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto; }
+.m-actions { display: flex; gap: 8px; }
+.m-icon { position: relative; width: 38px; height: 38px; border-radius: 11px; background: var(--gray); border: none; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; text-decoration: none; }
+.m-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* ── TEACHER CARD ── */
+.teacher-card { background: var(--gray); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.teacher-av { width: 46px; height: 46px; border-radius: 50%; background: var(--royal); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+.teacher-role { font-size: 11px; color: var(--muted); }
+.teacher-name { font-size: 14px; font-weight: 700; margin-top: 1px; }
+.teacher-link { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--link-blue); text-decoration: none; white-space: nowrap; }
+
+/* ── STAT CARDS ── */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.stat-card { border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; }
+.stat-card .v { font-size: 26px; font-weight: 800; line-height: 1; }
+.stat-card .v.or { color: var(--orange); }
+.stat-card .l { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* ── SECTION ── */
+.sec-title { font-size: 15px; font-weight: 800; margin: 6px 0 12px; }
+
+/* ── SCHEDULE LIST ── */
+.sch-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: default; }
+.sch-row:last-child { border-bottom: none; }
+.sch-dot { width: 8px; height: 40px; border-radius: 4px; flex-shrink: 0; }
+.sch-dot.past { background: var(--muted); opacity: .5; }
+.sch-dot.active { background: var(--royal); }
+.sch-dot.next { background: var(--orange); }
+.sch-info { flex: 1; min-width: 0; }
+.sch-subj { font-size: 14px; font-weight: 700; }
+.sch-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.sch-time { font-size: 13px; font-weight: 700; color: var(--muted); }
+.sch-row.past-clickable { cursor: pointer; }
+.sch-row.past-clickable:hover { background: var(--gray); border-radius: 10px; }
+
+/* ── GRADES BY SUBJECT ── */
+.term-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+.grade-subj { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.grade-subj .name { font-size: 13px; font-weight: 600; width: 120px; flex-shrink: 0; }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.dot { width: 16px; height: 16px; border-radius: 50%; }
+.dot.filled { background: var(--green); }
+.dot.empty { background: #E7EAF0; }
+
+/* ── RATING BLOCK ── */
+.rating-block { margin-top: 18px; background: var(--gray); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+.rating-ic { width: 40px; height: 40px; border-radius: 11px; background: #FFF0E0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.rating-txt .v { font-size: 15px; font-weight: 800; }
+.rating-txt .l { font-size: 12px; color: var(--muted); }
+.rating-arrow { margin-left: auto; color: var(--muted); font-size: 18px; text-decoration: none; }
+
+/* ── RATE-LESSON OVERLAY ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(11,17,30,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+.overlay.open { display: flex; }
+.rate-box { background: var(--white); width: 380px; max-width: 100%; border-radius: var(--radius); padding: 24px; animation: pop .2s ease; }
+@keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rate-head { display: flex; align-items: center; margin-bottom: 18px; }
+.rate-title { font-size: 17px; font-weight: 800; }
+.rate-close { margin-left: auto; width: 32px; height: 32px; border-radius: 8px; background: var(--gray); border: none; cursor: pointer; font-size: 16px; color: var(--muted); }
+.rate-teacher { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.rate-teacher .av { width: 48px; height: 48px; border-radius: 50%; background: var(--royal); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.rate-teacher .n { font-size: 14px; font-weight: 700; }
+.rate-teacher .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.stars { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.star { font-size: 34px; color: #E7EAF0; cursor: pointer; transition: color .1s, transform .1s; line-height: 1; }
+.star:hover { transform: scale(1.1); }
+.star.on { color: #F5A623; }
+.rate-box textarea { width: 100%; min-height: 84px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-family: inherit; resize: vertical; outline: none; margin-bottom: 16px; }
+.rate-box textarea:focus { border-color: var(--royal); }
+.btn-send { width: 100%; height: 46px; border: none; border-radius: 10px; background: var(--orange); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn-send:hover { background: #E05F0C; }
+.rate-dismiss { display: block; width: 100%; text-align: center; background: none; border: none; color: var(--muted); font-size: 13px; margin-top: 12px; cursor: pointer; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="m-header">
+    <button class="hamb" title="Меню"><span></span><span></span><span></span></button>
+    <div class="m-char" title="Марія">🧒</div>
+    <div class="m-actions">
+      <a class="m-icon" href="user-chats.html" title="Чати">💬<span class="m-badge">3</span></a>
+      <a class="m-icon" href="user-notifications.html" title="Сповіщення">🔔<span class="m-badge">5</span></a>
+    </div>
+  </div>
+
+  <div class="phone-scroll">
+
+    <div class="teacher-card">
+      <div class="teacher-av">ІС</div>
+      <div>
+        <div class="teacher-role">Класний керівник</div>
+        <div class="teacher-name">Ірина Сидоренко</div>
+      </div>
+      <a class="teacher-link" href="user-chats.html">Написати в чат →</a>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="v">3</div><div class="l">завдання</div></div>
+      <div class="stat-card"><div class="v or">120</div><div class="l">Яробанк</div></div>
+    </div>
+
+    <div class="sec-title">Розклад на сьогодні</div>
+    <div class="sch-row past-clickable" onclick="openRate('Математика','Ірина Сидоренко','ІС','Множення двоцифрових чисел')">
+      <div class="sch-dot past"></div>
+      <div class="sch-info"><div class="sch-subj">Математика</div><div class="sch-meta">Множення двоцифрових чисел</div></div>
+      <div class="sch-time">09:00</div>
+    </div>
+    <div class="sch-row past-clickable" onclick="openRate('Українська мова','Ірина Сидоренко','ІС','Іменник як частина мови')">
+      <div class="sch-dot past"></div>
+      <div class="sch-info"><div class="sch-subj">Українська мова</div><div class="sch-meta">Іменник як частина мови</div></div>
+      <div class="sch-time">10:00</div>
+    </div>
+    <div class="sch-row">
+      <div class="sch-dot active"></div>
+      <div class="sch-info"><div class="sch-subj">Я досліджую світ</div><div class="sch-meta">Зараз · Online</div></div>
+      <div class="sch-time">11:00</div>
+    </div>
+    <div class="sch-row">
+      <div class="sch-dot next"></div>
+      <div class="sch-info"><div class="sch-subj">Англійська з носієм</div><div class="sch-meta">Далі · Online</div></div>
+      <div class="sch-time">12:00</div>
+    </div>
+
+    <div class="sec-title" style="margin-top:20px">Мої оцінки</div>
+
+    <div class="term-label">1 семестр</div>
+    <div class="grade-subj">
+      <div class="name">Математика</div>
+      <div class="dots"><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot empty"></span></div>
+    </div>
+    <div class="grade-subj">
+      <div class="name">Українська мова</div>
+      <div class="dots"><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot empty"></span><span class="dot empty"></span></div>
+    </div>
+    <div class="grade-subj">
+      <div class="name">Я досліджую світ</div>
+      <div class="dots"><span class="dot filled"></span><span class="dot filled"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span></div>
+    </div>
+
+    <div class="term-label">2 семестр</div>
+    <div class="grade-subj">
+      <div class="name">Математика</div>
+      <div class="dots"><span class="dot filled"></span><span class="dot filled"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span></div>
+    </div>
+    <div class="grade-subj">
+      <div class="name">Англійська</div>
+      <div class="dots"><span class="dot filled"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span></div>
+    </div>
+
+    <div class="rating-block">
+      <div class="rating-ic">🏆</div>
+      <div class="rating-txt"><div class="v">5</div><div class="l">Всього завдань</div></div>
+      <a class="rating-arrow" href="#" onclick="return false">→</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── RATE-LESSON OVERLAY (user-rate-lesson) ── -->
+<div class="overlay" id="rateOverlay" onclick="if(event.target===this)closeRate()">
+  <div class="rate-box">
+    <div class="rate-head">
+      <div class="rate-title">Оцінить заняття</div>
+      <button class="rate-close" onclick="closeRate()">✕</button>
+    </div>
+    <div class="rate-teacher">
+      <div class="av" id="rateAv">ІС</div>
+      <div>
+        <div class="n" id="rateName">Ірина Сидоренко</div>
+        <div class="s"><span id="rateSubj">Математика</span> · <span id="rateTopic">Тема уроку</span></div>
+      </div>
+    </div>
+    <div class="stars" id="rateStars">
+      <span class="star" data-n="1" onclick="setStars(1)">★</span>
+      <span class="star" data-n="2" onclick="setStars(2)">★</span>
+      <span class="star" data-n="3" onclick="setStars(3)">★</span>
+      <span class="star" data-n="4" onclick="setStars(4)">★</span>
+      <span class="star" data-n="5" onclick="setStars(5)">★</span>
+    </div>
+    <textarea placeholder="Додайте відгук про заняття"></textarea>
+    <button class="btn-send" onclick="sendRate()">Надіслати</button>
+    <button class="rate-dismiss" onclick="closeRate()">Закрити всі</button>
+  </div>
+</div>
+
+<script>
+function openRate(subj, name, initials, topic) {
+  document.getElementById('rateSubj').textContent = subj;
+  document.getElementById('rateName').textContent = name;
+  document.getElementById('rateAv').textContent = initials;
+  document.getElementById('rateTopic').textContent = topic;
+  setStars(0);
+  document.querySelector('.rate-box textarea').value = '';
+  document.getElementById('rateOverlay').classList.add('open');
+}
+function closeRate() { document.getElementById('rateOverlay').classList.remove('open'); }
+function setStars(n) {
+  document.querySelectorAll('#rateStars .star').forEach(s => {
+    s.classList.toggle('on', Number(s.dataset.n) <= n);
+  });
+}
+function sendRate() { closeRate(); }
+</script>
+
+</body>
+</html>

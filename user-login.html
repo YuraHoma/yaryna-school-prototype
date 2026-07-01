@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вхід — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --orange: #F16B11;
+  --royal: #3B5BDB;
+  --white: #FFFFFF;
+  --text: #0B111E;
+  --muted: #8D9095;
+  --border: #EDEFF0;
+  --input-bg: #F6FAFD;
+  --login-bg: #4375E8;
+  --link-blue: #346AE5;
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--login-bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.card { background: var(--white); width: 448px; max-width: 100%; border-radius: var(--radius); padding: 32px; display: flex; flex-direction: column; gap: 25px; box-shadow: 0 24px 60px rgba(11,17,30,.22); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo { width: 40px; height: 40px; border-radius: 11px; background: var(--royal); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 18px; }
+.brand-name { font-size: 17px; font-weight: 800; letter-spacing: .3px; }
+.brand-name span { color: var(--orange); }
+.title { font-size: 20px; font-weight: 600; }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; color: var(--muted); }
+.field input { width: 100%; height: 48px; padding: 0 14px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--input-bg); font-size: 14px; font-family: inherit; color: var(--text); outline: none; transition: border .15s; }
+.field input:focus { border-color: var(--royal); }
+.row-between { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.remember { display: flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
+.remember input { width: 16px; height: 16px; accent-color: var(--royal); cursor: pointer; }
+.link { color: var(--link-blue); text-decoration: none; cursor: pointer; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.btn-primary { width: 100%; height: 48px; border: none; border-radius: 10px; background: var(--orange); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s; font-family: inherit; }
+.btn-primary:hover { background: #E05F0C; }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.btn-google { width: 100%; height: 48px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: inherit; transition: border .15s; }
+.btn-google:hover { border-color: var(--muted); }
+.foot { text-align: center; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<form class="card" onsubmit="event.preventDefault(); window.location.href='user-home.html';">
+  <div class="brand">
+    <div class="brand-logo">Я</div>
+    <div class="brand-name">ЯРИНА <span>School</span></div>
+  </div>
+
+  <div class="title">Вхід</div>
+
+  <div class="form">
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="your@email.com" value="mariia@yaryna.school">
+    </div>
+    <div class="field">
+      <label for="pass">Пароль</label>
+      <input id="pass" type="password" placeholder="••••••••" value="password">
+    </div>
+    <div class="row-between">
+      <label class="remember"><input type="checkbox" checked> Запам'ятати мене</label>
+      <a class="link">Забули пароль?</a>
+    </div>
+  </div>
+
+  <button type="submit" class="btn-primary">Увійти</button>
+
+  <div class="divider">Або продовжити з</div>
+
+  <button type="button" class="btn-google" onclick="window.location.href='user-home.html'">
+    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.82 6.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>
+    Увійти через Google
+  </button>
+
+  <div class="foot">Немає облікового запису? <a class="link">Зареєструватися</a></div>
+</form>
+
+</body>
+</html>

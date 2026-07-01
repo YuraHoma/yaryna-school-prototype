@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Батьківський кабінет — Ярина School</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEF1FB;
+  --orange: #F16B11; --orange-d: #D95F0F; --orange-light: #FFF0E6;
+  --royal: #3B5BDB; --royal-d: #2F4BC9; --blue-light: #EEF2FF;
+  --white: #FFFFFF; --gray: #F4F5FA; --border: #E5E7F0;
+  --text: #1A1A2E; --muted: #7B7D9A;
+  --green: #16A34A; --green-bg: #DCFCE7;
+  --red: #DC2626; --red-bg: #FEE2E2;
+  --amber: #D97706; --amber-bg: #FEF3C7;
+  --teal: #0D9488; --teal-bg: #F0FDFA;
+  --shadow: 0 1px 3px rgba(26,36,97,.06), 0 6px 20px rgba(26,36,97,.05);
+  --radius: 16px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+/* SIDEBAR (desktop/tablet = vertical rail; mobile = bottom tab bar, see media query) */
+.sidebar { width: 54px; background: linear-gradient(180deg,#3B5BDB,#2F4BC9); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; z-index: 50; }
+.sidebar .logo { width: 36px; height: 36px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 10px; }
+.nav-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; transition: background .15s; color: rgba(255,255,255,.7); flex-shrink: 0; }
+.nav-icon:hover { background: rgba(255,255,255,.12); }
+.nav-icon.active { background: #fff; color: var(--orange); }
+.sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.av-sm { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+/* MAIN */
+.main { flex: 1; padding: 26px 40px 60px; max-width: 1600px; margin: 0 auto; width: 100%; }
+
+/* HEADER */
+.header-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 14px; }
+.greeting h1 { font-size: 24px; font-weight: 800; }
+.greeting p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.child-switch { display: flex; gap: 6px; background: var(--white); padding: 5px; border-radius: 14px; box-shadow: var(--shadow); overflow-x: auto; max-width: 100%; }
+.child-chip { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); transition: all .15s; border: none; background: none; white-space: nowrap; flex-shrink: 0; }
+.child-chip .av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.child-chip.active { background: var(--royal); color: #fff; }
+.child-chip:not(.active):hover { background: var(--gray); }
+
+/* ALERTS */
+.alerts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.alert { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; box-shadow: var(--shadow); cursor: pointer; transition: transform .1s; }
+.alert:hover { transform: translateX(2px); }
+.alert.urgent { background: var(--red-bg); }
+.alert.warn { background: var(--amber-bg); }
+.alert.info { background: var(--blue-light); }
+.alert-icon { font-size: 20px; flex-shrink: 0; }
+.alert-body { flex: 1; min-width: 0; }
+.alert-title { font-size: 13.5px; font-weight: 700; }
+.alert-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.alert-action { font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 8px; background: var(--white); white-space: nowrap; flex-shrink: 0; }
+.alert.urgent .alert-action { color: var(--red); }
+.alert.warn .alert-action { color: var(--amber); }
+.alert.info .alert-action { color: var(--royal); }
+.alert.done { opacity: .45; pointer-events: none; }
+.alert.done .alert-action { display: none; }
+.empty-alerts { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; background: var(--white); border-radius: 12px; box-shadow: var(--shadow); }
+
+/* GRIDS */
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
+.grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 16px; }
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+.card-title { font-size: 14px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-title a { font-size: 12px; font-weight: 600; color: var(--royal); cursor: pointer; white-space: nowrap; }
+
+/* SCHEDULE */
+.sched-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.sched-row:last-child { border-bottom: none; }
+.sched-row.past { opacity: .45; }
+.sched-row.current { background: var(--orange-light); margin: 0 -10px; padding: 9px 10px; border-radius: 8px; border-bottom: none; }
+.sched-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.sched-row.current .sched-dot { background: var(--orange); }
+.sched-row.past .sched-dot { background: var(--green); }
+.sched-name { flex: 1; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sched-time { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+
+/* SUBSCRIPTIONS (multi-product) */
+.sub-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.sub-row:last-of-type { border-bottom: none; }
+.sub-name { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+.sub-name span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.sub-amount { font-size: 12.5px; font-weight: 700; color: var(--muted); min-width: 52px; text-align: right; }
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.badge.paid { background: var(--green-bg); color: var(--green); }
+.badge.debt { background: var(--amber-bg); color: var(--amber); }
+.badge.inactive { background: var(--gray); color: var(--muted); }
+.sub-total { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; }
+.sub-total.due { background: var(--amber-bg); }
+.sub-total.ok { background: var(--green-bg); justify-content: center; }
+.sub-total .lbl { font-size: 12px; color: var(--muted); }
+.sub-total.due .lbl { color: var(--amber); }
+.sub-total .val { font-size: 16px; font-weight: 800; margin-right: auto; }
+.sub-total.due .val { color: var(--amber); }
+.sub-total.ok span { font-size: 13px; font-weight: 700; color: var(--green); }
+.btn-mini { font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 8px; background: var(--orange); color: #fff; border: none; cursor: pointer; flex-shrink: 0; }
+
+/* RECENT WORK */
+.work-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.work-row:last-child { border-bottom: none; }
+.work-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.work-icon.ok { background: var(--green-bg); color: var(--green); }
+.work-icon.pending { background: var(--gray); color: var(--muted); }
+.work-body { flex: 1; min-width: 0; }
+.work-title { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.work-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.work-score { font-size: 13px; font-weight: 800; color: var(--text); flex-shrink: 0; }
+.work-score.pending-txt { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+/* STAT MINI */
+.stat-mini-row { display: flex; gap: 14px; }
+.stat-mini { flex: 1; text-align: center; padding: 14px 8px; border-radius: 12px; background: var(--gray); min-width: 0; }
+.stat-mini .v { font-size: 22px; font-weight: 800; }
+.stat-mini .l { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.trend-up { color: var(--green); font-size: 12px; font-weight: 700; }
+.trend-down { color: var(--red); font-size: 12px; font-weight: 700; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: none; transition: background .15s; width: 100%; }
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: var(--orange-d); }
+.btn-ghost { background: var(--gray); color: var(--text); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: #fff; padding: 12px 22px; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; transition: all .25s; pointer-events: none; z-index: 999; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* MODAL */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(26,36,97,.4); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: #fff; border-radius: 18px; width: 100%; max-width: 420px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.2); max-height: 86vh; overflow-y: auto; }
+.modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.modal p.sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.modal-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 10px; }
+.modal-row span:first-child { color: var(--text); font-weight: 600; }
+.modal-row span:last-child { font-weight: 700; color: var(--muted); flex-shrink: 0; }
+.modal-total { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: 15px; font-weight: 800; margin-top: 4px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+.modal-actions .btn-ghost { flex: 1; }
+.modal-actions .btn-primary { flex: 1; }
+
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ───────────── TABLET ≤900px: stack grids ───────────── */
+@media (max-width: 900px) {
+  .grid3, .grid2 { grid-template-columns: 1fr; }
+  .main { padding: 22px 24px 60px; }
+}
+
+/* ───────────── MOBILE ≤600px: bottom tab bar, compact spacing ───────────── */
+@media (max-width: 600px) {
+  body { flex-direction: column; }
+  .sidebar {
+    width: 100%; height: auto; position: fixed; top: auto; bottom: 0; left: 0;
+    flex-direction: row; align-items: center; justify-content: space-around;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); gap: 0; z-index: 100;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.12);
+  }
+  .sidebar .logo { display: none; }
+  .sidebar-bottom { margin-top: 0; flex-direction: row; }
+  .main { padding: 18px 14px 90px; }
+  .header-row { gap: 10px; }
+  .greeting h1 { font-size: 19px; }
+  .child-switch { width: 100%; }
+  .child-chip { flex: 1; justify-content: center; }
+  .card { padding: 16px; }
+  .alert { padding: 12px 12px; flex-wrap: wrap; }
+  .alert-action { margin-left: auto; }
+  .stat-mini-row { gap: 8px; }
+  .stat-mini { padding: 10px 4px; }
+  .stat-mini .v { font-size: 18px; }
+  #demoNav { bottom: 70px !important; max-width: 92vw; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #demoNav::-webkit-scrollbar { display: none; }
+  #demoNav a { padding: 6px 10px !important; font-size: 11px !important; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { max-width: 100%; border-radius: 18px 18px 0 0; max-height: 80vh; }
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="logo">👪</div>
+  <div class="nav-icon active" title="Головна">🏠</div>
+  <div class="nav-icon" title="Розклад">📅</div>
+  <div class="nav-icon" title="Журнал">📊</div>
+  <div class="nav-icon" title="Оплати">💳</div>
+  <div class="nav-icon" title="Повідомлення">💬</div>
+  <div class="sidebar-bottom">
+    <div class="nav-icon" title="Профіль">👤</div>
+    <div class="av-sm">ТК</div>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="header-row">
+    <div class="greeting">
+      <h1 id="greetTitle">Вітаємо, Тетяно! 👋</h1>
+      <p id="greetSub">Ось як справи у Марії сьогодні</p>
+    </div>
+    <div class="child-switch" id="childSwitch"></div>
+  </div>
+
+  <div class="alerts" id="alerts"></div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">Розклад на сьогодні <a>Весь розклад →</a></div>
+      <div id="scheduleList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Підписки та оплата <a>Усі →</a></div>
+      <div id="subsList"></div>
+      <div id="subsTotal"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Останні роботи <a>Журнал →</a></div>
+      <div id="workList"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Прогрес</div>
+      <div class="stat-mini-row">
+        <div class="stat-mini">
+          <div class="v" id="avgGrade">9.1</div>
+          <div class="l">Середній бал</div>
+          <div id="gradeTrend"></div>
+        </div>
+        <div class="stat-mini">
+          <div class="v" id="attendance">96%</div>
+          <div class="l">Відвідуваність</div>
+        </div>
+        <div class="stat-mini">
+          <div class="v" id="tasksLeft">2</div>
+          <div class="l">Завдань цього тижня</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Повідомлення <a>Усі →</a></div>
+      <div id="msgPreview" style="font-size:13px;line-height:1.6"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PAY MODAL -->
+<div class="modal-backdrop" id="payModal" onclick="if(event.target===this)closePay()">
+  <div class="modal">
+    <h3>Оплата заборгованості</h3>
+    <p class="sub" id="payModalSub">Ярина School · Марія Коваленко</p>
+    <div id="payModalRows"></div>
+    <div class="modal-total"><span>Разом</span><span id="modalTotal">560₴</span></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closePay()">Скасувати</button>
+      <button class="btn btn-primary" onclick="confirmPay()">Підтвердити</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {
+  maria: {
+    name: 'Марія', nameGen: 'Марії', full: 'Марія Коваленко', cls: '3-А', av: 'МК', avColor: '#3B5BDB',
+    alerts: [
+      {type:'warn', icon:'💳', title:'Заборгованість за «Програмування»', sub:'560₴ · з 24.06.2026', action:'pay'},
+      {type:'info', icon:'💬', title:'Нове повідомлення від Ірини Сидоренко', sub:'Класний керівник · 2 год тому', action:'ack'}
+    ],
+    schedule: [
+      {name:'Математика', time:'09:30–10:10', state:'past'},
+      {name:'Дизайн та технології', time:'10:20–11:00', state:'past'},
+      {name:'Навчальна грамота', time:'11:15–11:55', state:'current'},
+      {name:'Я досліджую світ', time:'12:10–12:50', state:'next'},
+      {name:'Англійська мова', time:'15:20–16:00', state:'next'}
+    ],
+    products: [
+      {name:'Ярина School 1–4', icon:'🏫', status:'paid', amount:'6 500₴'},
+      {name:'Англійська з носієм', icon:'🌐', status:'paid', amount:'1 620₴'},
+      {name:'Шахи (онлайн)', icon:'♟', status:'paid', amount:'560₴'},
+      {name:'Програмування', icon:'💻', status:'debt', amount:'560₴'},
+      {name:'Арт-студія', icon:'🎨', status:'inactive', amount:'—'}
+    ],
+    recentWork: [
+      {subject:'Природознавство', title:'Тест: Кругообіг води', score:'9/10', time:'Сьогодні, 10:42', ok:true},
+      {subject:'Математика', title:'Домашнє завдання №12', score:'Очікує оцінки', time:'Вчора, 18:20', ok:false},
+      {subject:'Англійська мова', title:'Speaking практика', score:'8/10', time:'2 дні тому', ok:true}
+    ],
+    avgGrade:'9.1', gradeTrend:'up', gradeDelta:'+0.3 за тиждень', attendance:'96%', tasksLeft:'2',
+    msg: '<b>Ірина Сидоренко:</b> «Марія чудово впоралась з тестом з природознавства, 9/10! Рекомендую додатково попрактикувати Speaking з англійської.»'
+  },
+  andriy: {
+    name: 'Андрій', nameGen: 'Андрія', full: 'Андрій Коваленко', cls: '1-А', av: 'АК', avColor: '#0D9488',
+    alerts: [
+      {type:'urgent', icon:'⚠️', title:'Пропущено заняття без пояснення', sub:'Математика · 18.06.2026', action:'explain'},
+      {type:'warn', icon:'💳', title:'Оплата простроченa', sub:'2 400₴ · з 15.06.2026', action:'pay'}
+    ],
+    schedule: [
+      {name:'Навчання грамоти', time:'09:00–09:40', state:'past'},
+      {name:'Математика', time:'09:50–10:30', state:'current'},
+      {name:'Малювання', time:'10:45–11:25', state:'next'}
+    ],
+    products: [
+      {name:'Навчання грамоти (школа)', icon:'🏫', status:'debt', amount:'2 400₴'},
+      {name:'Малювання (факультатив)', icon:'🎨', status:'paid', amount:'350₴'}
+    ],
+    recentWork: [
+      {subject:'Малювання', title:'Малюнок «Моя сім’я»', score:'Зараховано', time:'Вчора, 11:30', ok:true},
+      {subject:'Математика', title:'Лічба до 10', score:'7/10', time:'3 дні тому', ok:true}
+    ],
+    avgGrade:'8.4', gradeTrend:'down', gradeDelta:'−0.1 за тиждень', attendance:'89%', tasksLeft:'4',
+    msg: '<b>Олена Бойко:</b> «Андрій пропустив заняття 18.06 — будь ласка, повідомте причину для журналу відвідуваності.»'
+  }
+};
+
+let current = 'maria';
+
+function badgeFor(status) {
+  if (status === 'paid') return '<span class="badge paid">Сплачено</span>';
+  if (status === 'debt') return '<span class="badge debt">Борг</span>';
+  return '<span class="badge inactive">Не активний</span>';
+}
+
+function render() {
+  const d = DATA[current];
+  document.getElementById('greetTitle').textContent = 'Вітаємо, Тетяно! 👋';
+  document.getElementById('greetSub').textContent = 'Ось як справи у ' + d.nameGen + ' сьогодні';
+
+  const sw = document.getElementById('childSwitch');
+  sw.innerHTML = Object.keys(DATA).map(key => {
+    const c = DATA[key];
+    return `<button class="child-chip ${key===current?'active':''}" onclick="selectChild('${key}')">
+      <span class="av" style="background:${c.avColor}">${c.av}</span>${c.name}
+    </button>`;
+  }).join('');
+
+  const al = document.getElementById('alerts');
+  if (d.alerts.length === 0) {
+    al.innerHTML = '<div class="empty-alerts">✅ Усе гаразд — немає термінових справ</div>';
+  } else {
+    al.innerHTML = d.alerts.map((a,i) => `
+      <div class="alert ${a.type==='urgent'?'urgent':a.type==='warn'?'warn':'info'}" id="alert-${i}" onclick="onAlertClick(${i})">
+        <div class="alert-icon">${a.icon}</div>
+        <div class="alert-body">
+          <div class="alert-title">${a.title}</div>
+          <div class="alert-sub">${a.sub}</div>
+        </div>
+        <div class="alert-action">${a.action==='pay'?'Сплатити':a.action==='explain'?'Пояснити':'Відкрити'}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('scheduleList').innerHTML = d.schedule.map(s => `
+    <div class="sched-row ${s.state==='past'?'past':s.state==='current'?'current':''}">
+      <div class="sched-dot"></div>
+      <div class="sched-name">${s.name}</div>
+      <div class="sched-time">${s.time}</div>
+    </div>`).join('');
+
+  document.getElementById('subsList').innerHTML = d.products.map(p => `
+    <div class="sub-row">
+      <div class="sub-name"><span>${p.icon}</span><span class="t">${p.name}</span></div>
+      <div class="sub-right">${badgeFor(p.status)}<span class="sub-amount">${p.amount}</span></div>
+    </div>`).join('');
+  const debts = d.products.filter(p => p.status === 'debt');
+  const totalDue = debts.reduce((s,p) => s + parseInt(p.amount.replace(/\D/g,'')||0), 0);
+  const totalEl = document.getElementById('subsTotal');
+  if (debts.length === 0) {
+    totalEl.innerHTML = `<div class="sub-total ok"><span>✓ Усі підписки сплачено</span></div>`;
+  } else {
+    totalEl.innerHTML = `<div class="sub-total due">
+      <div><div class="lbl">До сплати</div><div class="val">${totalDue.toLocaleString('uk')}₴</div></div>
+      <button class="btn-mini" onclick="openPay()">Сплатити</button>
+    </div>`;
+  }
+
+  document.getElementById('workList').innerHTML = d.recentWork.map(w => `
+    <div class="work-row">
+      <div class="work-icon ${w.ok?'ok':'pending'}">${w.ok?'✓':'⏳'}</div>
+      <div class="work-body">
+        <div class="work-title">${w.title}</div>
+        <div class="work-sub">${w.subject} · ${w.time}</div>
+      </div>
+      <div class="${/\d\/\d/.test(w.score)?'work-score':'work-score pending-txt'}">${w.score}</div>
+    </div>`).join('');
+
+  document.getElementById('avgGrade').textContent = d.avgGrade;
+  document.getElementById('attendance').textContent = d.attendance;
+  document.getElementById('tasksLeft').textContent = d.tasksLeft;
+  document.getElementById('gradeTrend').innerHTML = `<span class="${d.gradeTrend==='up'?'trend-up':'trend-down'}">${d.gradeTrend==='up'?'↑':'↓'} ${d.gradeDelta}</span>`;
+
+  document.getElementById('msgPreview').innerHTML = d.msg;
+  document.getElementById('payModalSub').textContent = 'Ярина School · ' + d.full;
+}
+
+function selectChild(key) { current = key; render(); }
+
+function onAlertClick(i) {
+  const d = DATA[current];
+  const a = d.alerts[i];
+  if (a.action === 'pay') { openPay(); return; }
+  const el = document.getElementById('alert-' + i);
+  if (el.classList.contains('done')) return;
+  el.classList.add('done');
+  el.querySelector('.alert-title').textContent += ' ✓';
+  showToast(a.action === 'explain' ? 'Дякуємо, пояснення передано вчителю' : 'Відкрито повідомлення');
+}
+
+function openPay() {
+  const d = DATA[current];
+  const debts = d.products.filter(p => p.status === 'debt');
+  document.getElementById('payModalRows').innerHTML = debts.map(p => `
+    <div class="modal-row"><span>${p.icon} ${p.name}</span><span>${p.amount}</span></div>`).join('');
+  const total = debts.reduce((s,p) => s + parseInt(p.amount.replace(/\D/g,'')||0), 0);
+  document.getElementById('modalTotal').textContent = total.toLocaleString('uk') + '₴';
+  document.getElementById('payModal').classList.add('open');
+}
+function closePay() { document.getElementById('payModal').classList.remove('open'); }
+function confirmPay() {
+  closePay();
+  const d = DATA[current];
+  d.products.forEach(p => { if (p.status === 'debt') p.status = 'paid'; });
+  d.alerts = d.alerts.filter(a => a.action !== 'pay');
+  render();
+  showToast('✅ Оплату підтверджено (демо)');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+render();
+</script>
+
+<!-- DEMO NAV (injected) -->
+<div id="demoNav" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;gap:4px;background:rgba(26,36,97,.96);backdrop-filter:blur(6px);padding:6px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <a href="index.html" data-p="index.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Користувачі</a>
+  <a href="admin-student-profile.html" data-p="admin-student-profile.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Профіль учня</a>
+  <a href="admin-new-student.html" data-p="admin-new-student.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Новий учень</a>
+  <a href="products.html" data-p="products.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Продукти</a>
+  <a href="parent-dashboard.html" data-p="parent-dashboard.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Батьки</a>
+  <a href="parent-payments.html" data-p="parent-payments.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Оплати</a>
+  <a href="user-login.html" data-p="user-login.html" style="padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;">Учень (User)</a>
+</div>
+<script>(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('#demoNav a').forEach(function(a){a.style.background=(a.getAttribute('data-p')===p)?'#F16B11':'transparent';});})();</script>
+</body>
+</html>
