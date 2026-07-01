@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: light; }
+  body { font-family: Inter, -apple-system, sans-serif; margin: 0; padding: 12px; font-size: 12px; color: #1a1a2e; }
+  h2 { font-size: 13px; margin: 0 0 8px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+  .tab { flex: 1; padding: 6px; text-align: center; background: #f4f5fa; border-radius: 6px; cursor: pointer; }
+  .tab.active { background: #f16b11; color: #fff; font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  select, button, textarea { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 12px; }
+  select, textarea { padding: 6px; border: 1px solid #e5e7f0; border-radius: 6px; margin-bottom: 8px; }
+  textarea { height: 160px; resize: vertical; }
+  button { padding: 8px; border: none; border-radius: 6px; background: #f16b11; color: #fff; font-weight: 600; cursor: pointer; }
+  button.secondary { background: #f4f5fa; color: #1a1a2e; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .swatch { display: flex; align-items: center; gap: 5px; padding: 3px 7px; background: #f4f5fa; border-radius: 20px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #e5e7f0; }
+  .hint { color: #7b7d9a; margin-bottom: 8px; line-height: 1.4; }
+  .status { margin-top: 8px; min-height: 16px; }
+</style>
+</head>
+<body>
+  <h2>Token AutoLayout Builder</h2>
+  <div class="tabs">
+    <div class="tab active" data-tab="build">Build</div>
+    <div class="tab" data-tab="sync">Sync</div>
+    <div class="tab" data-tab="tokens">Tokens</div>
+  </div>
+
+  <div class="panel active" id="panel-build">
+    <div class="hint">Готові блоки або власний JSON. Кольори беруться з токенів (Variables), не як hex.</div>
+    <select id="presetSelect"></select>
+    <button id="buildPresetBtn">Збудувати preset</button>
+    <div style="height:10px"></div>
+    <textarea id="specJson" placeholder='{"type":"FRAME","name":"Block","fill":"white","layout":{"mode":"VERTICAL","gap":12,"padding":20},"children":[{"type":"TEXT","text":"Привіт","fill":"text"}]}'></textarea>
+    <button class="secondary" id="buildSpecBtn">Збудувати з JSON</button>
+    <div class="status" id="buildStatus"></div>
+  </div>
+
+  <div class="panel" id="panel-sync">
+    <div class="hint">Пройде по виділенню (або по всій сторінці, якщо нічого не виділено) і прив'яже сирі кольори, що збігаються з токенами, до Variables.</div>
+    <button id="syncBtn">Прив'язати кольори до токенів</button>
+    <div class="status" id="syncStatus"></div>
+  </div>
+
+  <div class="panel" id="panel-tokens">
+    <div class="hint">Колекція Variables "Tokens". Якщо її ще нема у файлі — буде створена.</div>
+    <button class="secondary" id="ensureBtn">Створити / оновити токени</button>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+<script>
+  const post = (msg) => parent.postMessage({ pluginMessage: msg }, '*');
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    };
+  });
+
+  document.getElementById('buildPresetBtn').onclick = () => {
+    post({ type: 'build-preset', name: document.getElementById('presetSelect').value });
+  };
+  document.getElementById('buildSpecBtn').onclick = () => {
+    const json = document.getElementById('specJson').value.trim();
+    if (!json) return;
+    post({ type: 'build-spec', json });
+  };
+  document.getElementById('syncBtn').onclick = () => post({ type: 'sync' });
+  document.getElementById('ensureBtn').onclick = () => post({ type: 'ensure-tokens' });
+
+  post({ type: 'get-tokens' });
+
+  window.onmessage = (e) => {
+    const msg = e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'tokens') {
+      const sel = document.getElementById('presetSelect');
+      sel.innerHTML = msg.presets.map(p => `<option value="${p}">${p}</option>`).join('');
+      document.getElementById('swatches').innerHTML = msg.list.map(t =>
+        `<div class="swatch"><div class="dot" style="background:${t.hex}"></div>${t.name}</div>`).join('');
+    } else if (msg.type === 'sync-done') {
+      document.getElementById('syncStatus').textContent = 'Готово: прив\'язано ' + msg.count + ' кольорів.';
+    } else if (msg.type === 'error') {
+      document.getElementById('buildStatus').textContent = 'Помилка: ' + msg.message;
+      document.getElementById('syncStatus').textContent = 'Помилка: ' + msg.message;
+    }
+  };
+</script>
+</body>
+</html>
